@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meton, rendimiento cognitivo · Proyecto Apolo</title>
-<meta name="description" content="Proyecto Apolo: el nacimiento de Meton, marca española de nutrición para el rendimiento cognitivo.">
+<title>Meton, rendimiento cognitivo</title>
+<meta name="description" content="Meton, marca española de suplementación para el rendimiento cognitivo. Proyecto en fase inicial.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -163,6 +163,53 @@ p + p{margin-top:1em}
 .vs .work .row.hl{background:var(--blue)}
 .vs .work .row.hl span{opacity:.85}
 @media (max-width:760px){.vs h2,.vs .intro{grid-column:1 / -1}.vs .table{grid-template-columns:1fr}}
+
+/* ---------- THESIS ---------- */
+.thesis h2{grid-column:1 / span 8}
+.thesis .cards{grid-column:1 / -1;margin-top:clamp(48px,6vw,88px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tcard{background:var(--paper-2);padding:28px 26px 26px;min-height:340px;display:flex;flex-direction:column;gap:18px;transition:background .3s var(--ease),color .3s var(--ease),transform .4s var(--ease)}
+.tcard .k{font-size:15px;font-weight:600;color:var(--blue)}
+.tcard strong{font-size:clamp(22px,1.9vw,30px);line-height:1.12;letter-spacing:-.025em;font-weight:600}
+.tcard .go{margin-top:auto;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.tcard .go::after{content:"";width:22px;height:2px;background:currentColor;transition:width .35s var(--ease)}
+.tcard:hover{background:var(--ink);color:#fff;transform:translateY(-4px)}
+.tcard:hover .go::after{width:40px}
+.tcard.blu{background:var(--blue);color:#fff}
+.tcard.blu .k{color:#dfe6ff}
+.tcard.blu:hover{background:var(--blue-ink)}
+@media (max-width:1000px){.thesis .cards{grid-template-columns:1fr 1fr}.thesis h2{grid-column:1 / -1}}
+@media (max-width:560px){.thesis .cards{grid-template-columns:1fr}.tcard{min-height:0}}
+/* ---------- ROADMAP ---------- */
+.rmsec .top{grid-column:1 / span 7}
+.rmsec .top p{margin-top:20px;color:#d7d7db}
+.rmsec .rm{grid-column:1 / -1;margin-top:clamp(48px,6vw,80px)}
+.rmsec .more{grid-column:1 / -1;margin-top:28px}
+.rm{display:flex;flex-direction:column;gap:6px}
+.rmrow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,3fr) minmax(0,1.2fr);gap:24px;align-items:center;padding:22px 24px;background:var(--ink-2)}
+.mod:not(.ink):not(.blu) .rmrow{background:#fff}
+.rmrow .r{font-size:clamp(22px,2vw,30px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.rmrow .r small{display:block;font-size:14px;font-weight:500;letter-spacing:0;opacity:.6;margin-top:6px}
+.rmrow .d{font-size:16px;line-height:1.45}
+.rs{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap;justify-self:end}
+.rs::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.rs.ok{--c:var(--blue)}.rs.now{--c:#F2A33A}.rs.next{--c:#9a9aa0}
+.rs.now::before{animation:pulse 1.8s infinite}
+@media (max-width:760px){.rmrow{grid-template-columns:1fr;gap:8px}.rs{justify-self:start}.rmsec .top{grid-column:1 / -1}}
+/* ---------- FOLLOW ---------- */
+.follow .l{grid-column:1 / span 6}
+.follow .l p{margin-top:22px;color:#e3e9ff;max-width:30em}
+.follow ul.plan{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:2px}
+.follow ul.plan li{padding:8px 0 8px 26px;position:relative;font-size:17px}
+.follow ul.plan li::before{content:"";position:absolute;left:0;top:18px;width:12px;height:4px;background:#fff}
+.follow .formbox{grid-column:8 / span 5;align-self:start;background:#fff;color:var(--ink);padding:clamp(24px,2.4vw,36px);min-height:420px;display:flex;flex-direction:column}
+.formbox iframe{width:100%;flex:1;min-height:560px;border:0}
+.formbox .fh{font-size:clamp(26px,2.2vw,36px);font-weight:700;letter-spacing:-.035em;line-height:1}
+.formbox label{display:block;font-size:14px;font-weight:600;margin-top:18px}
+.formbox input,.formbox select{width:100%;height:52px;margin-top:6px;padding:0 14px;font:inherit;font-size:16px;background:var(--paper-2);border:0;border-radius:0;color:var(--ink)}
+.formbox input:focus,.formbox select:focus{outline:3px solid var(--blue);outline-offset:0}
+.formbox .btn{margin-top:24px;width:100%;justify-content:center}
+.formbox .fine{font-size:13px;color:#5a5a5e;margin-top:14px;line-height:1.4}
+@media (max-width:900px){.follow .l,.follow .formbox{grid-column:1 / -1}.follow .formbox{margin-top:40px}}
 
 /* ---------- MANIFESTO ---------- */
 .mani{padding:0;background:var(--ink);color:#fff}
@@ -417,7 +464,12 @@ p + p{margin-top:1em}
 .tags span{padding:8px 12px;background:#fff;font-size:14px;font-weight:500}
 .mod.ink .tags span{background:var(--ink-3)}
 .mod.blu .tags span{background:var(--blue-ink)}
-.bigq{font-size:clamp(26px,2.6vw,40px);line-height:1.12;letter-spacing:-.025em;font-weight:600;max-width:24em}
+.bigq{font-size:clamp(21px,1.75vw,28px);line-height:1.32;letter-spacing:-.012em;font-weight:400;max-width:34em;padding-left:22px;position:relative;margin-top:4px}
+.bigq::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;background:var(--blue)}
+.mod.blu .bigq::before,.mod.ink .bigq::before{background:currentColor;opacity:.9}
+.mod.ink .bigq::before{background:var(--blue);opacity:1}
+.mod .mh h2{font-size:clamp(30px,3.2vw,52px)}
+.mod .mh + .bigq,.mod .mh + figure{margin-top:10px}
 
 
 /* module figure + extras */
@@ -460,6 +512,26 @@ p + p{margin-top:1em}
 .naming .mfig{margin:0}
 .nm-txt .what{margin-top:18px}
 @media (max-width:900px){.naming{grid-template-columns:1fr}}
+.draftnote{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;background:var(--ink);color:#fff;padding:16px 20px;margin-top:4px}
+.draftnote strong{font-weight:700;color:#F2A33A;white-space:nowrap}
+.draftnote span{font-size:15px;color:#d7d7db}
+.comp{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ctab{background:#fff;padding:20px 24px 8px}
+.ctab .ch{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.ctab .ch strong{font-size:clamp(24px,2.2vw,34px);font-weight:700;letter-spacing:-.035em}
+.ctab .ch span{color:var(--blue);font-weight:600;font-size:15px}
+.ctab .ctable td small{display:block;font-weight:400;font-size:13px;opacity:.65;margin-top:2px}
+.ctab .ctable td b{font-weight:700}
+.ctab .ctable{table-layout:fixed;min-width:560px}
+.ctab .ctable th:nth-child(1){width:46%}.ctab .ctable th:nth-child(2){width:17%}.ctab .ctable th:nth-child(3){width:23%}.ctab .ctable th:nth-child(4){width:14%}
+.ctab .ctable th:nth-child(n+2),.ctab .ctable td:nth-child(n+2){text-align:right;white-space:nowrap}
+.sport{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+.sport div{background:var(--blue-ink);padding:20px 20px 22px;display:flex;flex-direction:column;gap:4px}
+.sport span{font-size:13px;opacity:.75}
+.sport strong{font-size:clamp(24px,2.2vw,34px);font-weight:700;letter-spacing:-.035em;line-height:1;margin-bottom:16px}
+.sport b{font-size:18px;font-weight:600;line-height:1.25}
+@media (max-width:900px){.sport{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.sport{grid-template-columns:1fr}}
 /* ---------- SITEMAP OVERLAY ---------- */
 .ovl{position:fixed;inset:0;z-index:70;background:var(--ink);color:#fff;display:flex;flex-direction:column;padding:calc(var(--nav) + 32px) var(--m) 32px;transform:translateY(-100%);transition:transform .7s var(--ease-io);overflow-y:auto}
 .ovl.open{transform:none}
@@ -493,22 +565,22 @@ p + p{margin-top:1em}
 <header class="nav" role="banner">
   <a class="brand" href="#/inicio" aria-label="Meton, rendimiento cognitivo. Inicio" data-logo="neg"></a>
   <nav aria-label="Principal"><ul>
-    <li><a href="#/idea">La idea</a></li>
+    <li><a href="#/oportunidad">Oportunidad</a></li>
     <li><a href="#/producto">Producto</a></li>
-    <li><a href="#/publico">Para quién</a></li>
-    <li><a href="#/marca">Marca</a></li>
+    <li><a href="#/mercado">Mercado</a></li>
+    <li><a href="#/hoja">Hoja de ruta</a></li>
     <li><a href="#/vision">Visión</a></li>
     <li><a href="#/equipo">Equipo</a></li>
   </ul></nav>
   <div class="right">
-    <a class="btn btn-blue" href="#/inicio/lista-h">Lista de espera</a>
+    <a class="btn btn-blue" href="#/inicio/seguir-h">Sigue el proyecto</a>
     <button class="mapbtn" id="mapbtn" aria-expanded="false" aria-controls="ovl"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>Mapa del sitio</button>
   </div>
 </header>
 
 <!-- SITEMAP OVERLAY -->
 <div class="ovl" id="ovl" aria-hidden="true" role="dialog" aria-label="Mapa del sitio">
-  <div class="ohead"><h2>Mapa del sitio</h2><p>Siete páginas. Cada una responde a una pregunta sobre Meton.</p></div>
+  <div class="ohead"><h2>Mapa del sitio</h2><p>Nueve páginas. Cada una responde a una pregunta sobre el proyecto.</p></div>
   <div class="tree" id="tree"></div>
 </div>
 
@@ -522,10 +594,10 @@ p + p{margin-top:1em}
     <div class="stage">
       <div class="copy">
         <h1><span class="ln"><span>La mente</span></span><span class="ln"><span>se entrena.</span></span></h1>
-        <p class="lead">Quien entrena en el gimnasio cuida lo que come y se suplementa para rendir más. Quien vive de su cabeza, casi nunca. <b>Meton lleva la suplementación al rendimiento cognitivo.</b></p>
+        <p class="lead"><b>Meton</b> es una marca española de suplementación para el rendimiento cognitivo. Estamos en la fase inicial y compartimos el proyecto con personas de confianza para que lo sigan desde el principio.</p>
         <div class="cta">
-          <a class="btn btn-blue" href="#/idea">Conoce la idea <svg class="arr" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
-          <a class="btn btn-white" href="#/inicio/lista-h">Lista de espera</a>
+          <a class="btn btn-blue" href="#/inicio/seguir-h">Sigue el proyecto <svg class="arr" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
+          <a class="btn btn-white" href="#/oportunidad">Ver la oportunidad</a>
         </div>
       </div>
       <div class="visual" id="visual" aria-hidden="true">
@@ -538,15 +610,28 @@ p + p{margin-top:1em}
       </div>
     </div>
     <div class="facts">
-      <div><strong>Rendimiento diurno</strong>Antes de empezar a trabajar</div>
-      <div><strong>Salud cerebral</strong>Cada día, a largo plazo</div>
-      <div><strong>Recuperación</strong>Por la noche, para rendir mañana</div>
+      <div><strong>Categoría nueva</strong>Suplementación para la mente</div>
+      <div><strong>3 fórmulas</strong>Mañana, día y noche</div>
+      <div><strong>Venta directa</strong>Online y con suscripción</div>
       <div><strong>Marzo de 2027</strong>Lanzamiento previsto</div>
     </div>
   </div>
 
+  <!-- Tesis -->
+  <section class="sec thesis" aria-labelledby="th-h">
+    <div class="wrap grid">
+      <h2 class="big" id="th-h" data-r>El proyecto, en cuatro ideas.</h2>
+      <div class="cards">
+        <a class="tcard" href="#/oportunidad/problema" data-r><span class="k">El problema</span><strong>Usamos la mente ocho horas o más al día y no hacemos nada por cuidarla.</strong><span class="go">Oportunidad</span></a>
+        <a class="tcard" href="#/producto/gama" data-r style="--d:80ms"><span class="k">La solución</span><strong>Una rutina de suplementación para rendir de día, cuidar la mente y recuperarse de noche.</strong><span class="go">Producto</span></a>
+        <a class="tcard" href="#/mercado/mercado" data-r style="--d:160ms"><span class="k">El mercado</span><strong>Un sector consolidado y una categoría, la de los nootrópicos, que crece rápido.</strong><span class="go">Mercado</span></a>
+        <a class="tcard blu" href="#/vision" data-r style="--d:240ms"><span class="k">La visión</span><strong>Ser el referente del atleta cognitivo, con un ecosistema que va más allá del suplemento.</strong><span class="go">Visión</span></a>
+      </div>
+    </div>
+  </section>
+
   <!-- La idea en un minuto -->
-  <section class="sec vs" aria-labelledby="vs-h">
+  <section class="sec vs paper2" aria-labelledby="vs-h">
     <div class="wrap grid">
       <h2 class="big" id="vs-h" data-r>La idea, en un minuto.</h2>
       <p class="lead intro" data-r style="--d:80ms">A los tres meses de apuntarse al gimnasio, mucha gente ya toma proteína o creatina. Con la mente pasa lo contrario: la usamos todo el día para sacar adelante el trabajo y no hacemos nada por cuidarla ni por potenciarla.</p>
@@ -573,8 +658,8 @@ p + p{margin-top:1em}
   <section class="sec jornada" id="jornada" aria-labelledby="jor-h">
     <div class="wrap grid">
       <div class="head" data-r>
-        <h2 class="big" id="jor-h">Cuidarte todo el día, no solo a media mañana.</h2>
-        <p class="lead">Tres fórmulas para tres momentos. Arrastra la hora y mira cuál toca.</p>
+        <h2 class="big" id="jor-h">El producto, en diez segundos.</h2>
+        <p class="lead">Tres fórmulas, tres momentos del día. Arrastra la hora y mira cuál toca.</p>
       </div>
       <div class="shelf" id="shelf" aria-hidden="true">
         <div class="halo"></div>
@@ -591,57 +676,35 @@ p + p{margin-top:1em}
         </div>
         <div class="labels" aria-hidden="true"><span>06:00 · Mañana</span><span>12:00 · Durante el día</span><span>20:00 · Noche</span><span>24:00</span></div>
       </div>
-      <p class="note">Nombres, etiquetas y fórmulas provisionales. Solo usamos declaraciones de salud autorizadas por el Reglamento (UE) 432/2012.</p>
+      <p class="note">Nombres, diseño de los botes y fórmulas provisionales. Solo usamos declaraciones de salud autorizadas por el Reglamento (UE) 432/2012.</p>
     </div>
   </section>
 
-  <!-- Ecosistema -->
-  <section class="sec blue eco" aria-labelledby="eco-h">
+  <!-- Hoja de ruta resumen -->
+  <section class="sec dark rmsec" aria-labelledby="rm-h">
     <div class="wrap grid">
       <div class="top" data-r>
-        <h2 class="big" id="eco-h">Empezamos por la nutrición. No acabamos ahí.</h2>
-        <p class="lead">Queremos ser el referente del atleta cognitivo. Los suplementos son la primera forma de acompañarle; después vendrán el entrenamiento, el coaching y los eventos.</p>
+        <h2 class="big" id="rm-h">Dónde estamos.</h2>
+        <p class="lead">Cada paso del proyecto elimina un riesgo. Esto es lo que ya está resuelto y lo que viene.</p>
       </div>
-      <div class="lines">
-        <div class="line active ph-hover" data-r><div class="pic"><img class="ph" data-img="nutri" alt="Mano con dos cápsulas junto a un vaso de agua y una libreta"></div><div class="body"><div class="st">Marzo de 2027</div><h3>Meton Nutrición</h3><p>Tres fórmulas en cápsula vegetal.</p></div></div>
-        <div class="line ph-hover" data-r style="--d:80ms"><div class="pic"><img class="ph" data-img="coach" alt="Sesión de coaching entre dos personas en un coworking"></div><div class="body"><div class="st">Más adelante</div><h3>Performance Coaching</h3><p>Acompañamiento para rendir más.</p></div></div>
-        <div class="line ph-hover" data-r style="--d:160ms"><div class="pic"><img class="ph" data-img="neuro" alt="Mujer con auriculares concentrada en un ejercicio en una tablet" style="object-position:30% 50%"></div><div class="body"><div class="st">Más adelante</div><h3>Neuro-Training</h3><p>Entrenamiento de la mente.</p></div></div>
-        <div class="line ph-hover" data-r style="--d:240ms"><div class="pic"><img class="ph" data-img="summit" alt="Ponente en un auditorio frente al público"></div><div class="body"><div class="st">Más adelante</div><h3>Summits</h3><p>Eventos y experiencias.</p></div></div>
-      </div>
-      <p class="note">Imágenes ilustrativas generadas con IA.</p>
+      <div class="rm" data-r style="--d:120ms" id="rm-home"></div>
+      <div class="more" data-r><a class="btn btn-white" href="#/hoja">Ver la hoja de ruta completa <svg class="arr" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
     </div>
   </section>
 
-  <!-- Manifiesto -->
-  <section class="mani" aria-labelledby="mani-h">
-    <div class="split">
-      <figure data-r><img class="ph" data-img="meton" alt="Recreación de Metón de Atenas junto a un reloj solar en la colina de la Pnyx, con la Acrópolis al fondo"><span class="tag">Metón de Atenas en la Pnyx. Recreación generada con IA.</span></figure>
-      <div class="txt">
-        <div class="year" data-r>432<span>.</span></div>
-        <h2 id="mani-h" data-r style="--d:80ms">Por qué nos llamamos Meton.</h2>
-        <div data-r style="--d:160ms">
-          <p>En el 432 a. C., el astrónomo Metón de Atenas descubrió que 19 años solares equivalen casi exactamente a 235 lunas. Con ese ciclo resolvió con la mente un problema que llevaba siglos sin solución: hacer encajar el calendario lunar y el solar.</p>
-          <p><strong>Nosotros potenciamos a las mentes que resuelven problemas grandes.</strong></p>
-        </div>
-        <div class="cycle" id="cycle" aria-hidden="true"></div>
-        <div class="cycle-cap"><span>19 años solares</span><span>235 lunas. El ciclo metónico.</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Lista de espera -->
-  <section class="sec dark ev" id="lista" aria-labelledby="lista-h">
+  <!-- Seguir -->
+  <section class="sec blue follow" id="seguir" aria-labelledby="seguir-h">
     <div class="wrap grid">
       <div class="l" data-r>
-        <h2 class="big" id="lista-h">Sé de los primeros en probarlo.</h2>
-        <p class="lead">Lanzamos Meton en marzo de 2027. Apúntate a la lista de espera y te avisamos antes que a nadie.</p>
-        <div class="cta"><a class="btn btn-blue" id="lista-btn" href="#">Apuntarme a la lista <svg class="arr" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
+        <h2 class="big" id="seguir-h">Sigue el proyecto desde dentro.</h2>
+        <p class="lead">Déjanos tu correo y te contaremos cada avance: cuando cerremos el producto, las fechas, los precios y lo que necesitamos para crecer.</p>
+        <ul class="plan">
+          <li>Un correo cuando haya novedades de verdad, sin spam</li>
+          <li>Acceso antes que nadie a la información detallada del proyecto</li>
+          <li>La opción de darnos tu opinión en cada fase</li>
+        </ul>
       </div>
-      <div class="count" data-r style="--d:150ms">
-        <div><strong id="cd-days">--</strong><span>días para marzo de 2027</span></div>
-        <div><strong>3</strong><span>fórmulas en el lanzamiento</span></div>
-        <div><strong>1</strong><span>objetivo: que tu mente rinda como tu cuerpo</span></div>
-      </div>
+      <div class="formbox" data-r style="--d:150ms" id="formbox"></div>
     </div>
   </section>
 </section>
@@ -653,12 +716,12 @@ p + p{margin-top:1em}
 <footer class="foot">
   <div class="wrap">
     <div class="cols">
-      <div><h4>Meton, rendimiento cognitivo</h4><p>Suplementación para el atleta cognitivo. Un proyecto de Jorge Iñigo y Jorge Martínez, CPA Salduie, Zaragoza.</p></div>
-      <div><h4>Meton</h4><a href="#/idea">La idea</a><a href="#/producto">Producto</a><a href="#/publico">Para quién</a></div>
-      <div><h4>Marca</h4><a href="#/marca">Identidad</a><a href="#/vision">Visión</a><a href="#/equipo">Equipo</a></div>
-      <div><h4>Contacto</h4><a href="#/inicio/lista-h">Lista de espera</a><a href="#" data-open-map>Mapa del sitio</a></div>
+      <div><h4>Meton, rendimiento cognitivo</h4><p>Suplementación para el atleta cognitivo. Un proyecto de Jorge Iñigo y Jorge Martínez, Zaragoza.</p></div>
+      <div><h4>El proyecto</h4><a href="#/oportunidad">Oportunidad</a><a href="#/producto">Producto y modelo</a><a href="#/mercado">Mercado y competencia</a></div>
+      <div><h4>El camino</h4><a href="#/lanzamiento">Lanzamiento</a><a href="#/hoja">Hoja de ruta</a><a href="#/vision">Visión</a></div>
+      <div><h4>Nosotros</h4><a href="#/marca">Marca</a><a href="#/equipo">Equipo</a><a href="#/inicio/seguir-h">Sigue el proyecto</a><a href="#" data-open-map>Mapa del sitio</a></div>
     </div>
-    <div class="legal"><span>Meton, rendimiento cognitivo. Proyecto en desarrollo, lanzamiento previsto en marzo de 2027.</span><span>Los complementos alimenticios no deben utilizarse como sustitutos de una dieta equilibrada y un estilo de vida saludable.</span></div>
+    <div class="legal"><span>Meton, rendimiento cognitivo. Proyecto en fase inicial. Toda la información es provisional.</span><span>Los complementos alimenticios no deben utilizarse como sustitutos de una dieta equilibrada y un estilo de vida saludable.</span></div>
     <div class="mega" data-logo="mega" aria-hidden="true"></div>
   </div>
 </footer>
@@ -682,10 +745,12 @@ document.querySelectorAll('[data-logo]').forEach(el=>{
 /* ---------- PAGES DATA ---------- */
 const ARR = '<svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h13M10 4l5 5-5 5"/></svg>';
 const PAGES = [
- {id:'inicio', t:'Inicio', subs:[['La idea en un minuto','vs-h'],['Cuidarte todo el día','jor-h'],['Ecosistema','eco-h'],['Por qué nos llamamos Meton','mani-h'],['Lista de espera','lista-h']]},
- {id:'idea', t:'La idea'},
- {id:'producto', t:'Producto'},
- {id:'publico', t:'Para quién'},
+ {id:'inicio', t:'Inicio', subs:[['El proyecto, en cuatro ideas','th-h'],['La idea, en un minuto','vs-h'],['El producto, en diez segundos','jor-h'],['Dónde estamos','rm-h'],['Sigue el proyecto','seguir-h']]},
+ {id:'oportunidad', t:'Oportunidad'},
+ {id:'producto', t:'Producto y modelo'},
+ {id:'mercado', t:'Mercado y competencia'},
+ {id:'lanzamiento', t:'Lanzamiento'},
+ {id:'hoja', t:'Hoja de ruta'},
  {id:'marca', t:'Marca'},
  {id:'vision', t:'Visión'},
  {id:'equipo', t:'Equipo'}
@@ -727,61 +792,103 @@ const fig = (k,ar,pos,cap) => `<figure class="mfig ph-hover"><img class="ph" src
 const IA = 'Imagen ilustrativa generada con IA.';
 
 
+const RM = [
+ {r:'Concepto y marca',sub:'¿Tiene sentido la idea?',d:'Idea, posicionamiento, nombre e identidad de marca definidos.',s:'ok'},
+ {r:'Producto',sub:'¿Se puede fabricar?',d:'Tres fórmulas en borrador. Ahora: ajuste final y condiciones de fabricación.',s:'now'},
+ {r:'Mercado',sub:'¿Lo quiere la gente?',d:'Validación directa con nuestro público objetivo antes de fabricar.',s:'now'},
+ {r:'Regulación',sub:'¿Se puede vender así?',d:'Notificación del producto en España y etiquetado con declaraciones autorizadas.',s:'next'},
+ {r:'Canal',sub:'¿Llegamos a quien lo necesita?',d:'Comunidad de interesados antes del lanzamiento y venta directa online.',s:'next'},
+ {r:'Lanzamiento',sub:'Primeras ventas',d:'Salida al mercado prevista para marzo de 2027.',s:'next'}
+];
+const RSL = {ok:'Resuelto',now:'En curso',next:'Próximo'};
+const rmHTML = rows => `<div class="rm">${rows.map(x=>`<div class="rmrow"><div class="r">${x.r}<small>${x.sub}</small></div><div class="d">${x.d}</div><span class="rs ${x.s}">${RSL[x.s]}</span></div>`).join('')}</div>`;
+
+const COMP = [
+ {n:'Foco',f:'Rendimiento diurno · por la mañana',r:[
+  ['Citicolina','','125 mg','250 mg',''],
+  ['L-teanina','','100 mg','200 mg',''],
+  ['Bacopa monnieri','extracto, 50 % bacósidos','150 mg','300 mg',''],
+  ['Vitamina B5','ácido pantoténico','3 mg','6 mg','100 %'],
+  ['Zinc','','5 mg','10 mg','100 %']]},
+ {n:'Memoria',f:'Salud cerebral · cada día',r:[
+  ['Melena de león','extracto de cuerpo fructífero','250 mg','500 mg',''],
+  ['Ginkgo biloba','extracto, 24 % flavonoides y 6 % lactonas','60 mg','120 mg',''],
+  ['Folato','','100 µg','200 µg','100 %'],
+  ['Vitamina B12','metilcobalamina','12,5 µg','25 µg','1.000 %'],
+  ['Vitamina E','','6 mg','12 mg','100 %']]},
+ {n:'Descanso',f:'Recuperación · por la noche',r:[
+  ['Ashwagandha','extracto de raíz','150 mg','300 mg',''],
+  ['Magnesio','bisglicinato, magnesio elemental','56 mg','112 mg','30 %'],
+  ['Vitamina B6','','0,7 mg','1,4 mg','100 %']]}
+];
 const INNER = {
- idea:{title:'La idea', meta:'Llevamos al cerebro la lógica del gimnasio: si lo usas para trabajar, también puedes cuidarlo y potenciarlo.', mods:[
-  {id:'problema',h:'El problema',s:'s7',v:'ink',what:'Usamos el cerebro ocho horas al día, y muchos bastantes más, para sacar adelante el trabajo o un proyecto propio. Aun así, casi nadie hace nada por cuidarlo ni por rendir mejor con él. Cuando llega el cansancio de media mañana, la única respuesta es otro café.',body:`<div class="kpis"><div><strong>8 h+</strong><span>De uso intensivo al día</span></div><div><strong>1 café</strong><span>Y luego otro, como único recurso</span></div><div><strong>0</strong><span>Rutinas para cuidar la mente</span></div></div>`},
+ oportunidad:{title:'Oportunidad', meta:'Llevamos al cerebro la lógica del gimnasio: si lo usas para trabajar, también puedes cuidarlo y potenciarlo. Hoy casi nadie lo hace.', mods:[
+  {id:'problema',h:'El problema',s:'s7',v:'ink',what:'Usamos la mente ocho horas al día, y muchos bastantes más, para sacar adelante el trabajo o un proyecto propio. Aun así, casi nadie hace nada por cuidarla ni por rendir mejor con ella. Cuando llega el cansancio de media mañana, la única respuesta es otro café.'},
   {id:'analogia',h:'La analogía',s:'s5',v:'blu',body:`<p class="bigq">Igual que tomas creatina para levantar un poco más, proponemos suplementarte para rendir mejor con la cabeza.</p>`},
-  {id:'propuesta',h:'Nuestra propuesta',s:'s6',what:'Una rutina completa para todo el día, no un estimulante puntual. Tres fórmulas que se reparten la jornada:',plan:['Por la mañana, rendimiento diurno antes de empezar a trabajar','Cada día, salud cerebral pensando en el largo plazo','Por la noche, recuperación: para rendir bien hay que haber descansado bien']},
-  {id:'categoria',h:'Una categoría nueva',s:'s6',v:'gry',what:'Hoy el cerebro no tiene un lugar propio en la tienda de suplementos. Proponemos el Mental Fitness: ingredientes conocidos, como el magnesio, explicados por lo que hacen en la mente y no en el músculo.',plan:['Territorio: rendimiento humano y biohacking con base científica','Dos vertientes: rendimiento en el día a día y salud cerebral a largo plazo']},
-  {id:'valor',h:'Propuesta de valor',s:'s12',v:'ink',body:`<p class="bigq">El primer ecosistema integral de salud y rendimiento cognitivo: protocolos basados en neurociencia y nutrición de precisión.</p><div class="timeline" style="--n:3;margin-top:18px"><div><strong>Frente a la suplementación deportiva</strong><span>Piensa en el músculo, no en la mente.</span></div><div><strong>Frente a la farmacia generalista</strong><span>Multivitamínicos sin un objetivo concreto.</span></div><div><strong>Frente a los estimulantes</strong><span>Un pico de energía de un par de horas, no un método.</span></div></div>`}
+  {id:'hueco',h:'El hueco que vemos',s:'s6',what:'El cerebro no tiene un lugar propio en la tienda de suplementos. La suplementación deportiva piensa en el músculo, la farmacia en carencias generales y las bebidas energéticas en un pico de un par de horas.',plan:['Nadie le habla todavía al atleta cognitivo','Nadie le propone una rutina para todo el día']},
+  {id:'ahora',h:'Por qué ahora',s:'s6',v:'gry',plan:['El biohacking y el cuidado del rendimiento ya forman parte de la conversación','La salud mental en el trabajo preocupa cada vez más','Crece el rechazo a depender de estimulantes y energéticas','Quien ya se suplementa para el deporte entiende la propuesta sin explicaciones']},
+  {id:'categoria',h:'Una categoría nueva',s:'s12',v:'ink',body:`<p class="bigq">Mental Fitness: ingredientes con respaldo científico, explicados por lo que hacen en la mente y no en el músculo.</p><div class="timeline" style="--n:2;margin-top:18px"><div><strong>Rendimiento</strong><span>Foco y energía para el día a día.</span></div><div><strong>Salud cerebral</strong><span>Cuidar la mente pensando en el largo plazo.</span></div></div>`}
  ]},
- producto:{title:'Producto', meta:'Tres fórmulas en cápsula vegetal, cada una para un momento del día. Nombres, etiquetas y fórmulas todavía provisionales.', mods:[
-  {id:'gama',h:'Las tres fórmulas',s:'s12',what:'En la etiqueta solo irán declaraciones de salud autorizadas en la Unión Europea.',body:`<div class="prodrow">
+ producto:{title:'Producto y modelo', meta:'Tres fórmulas que se reparten la jornada, vendidas directamente al cliente. Nombres, etiquetas y fórmulas todavía provisionales.', mods:[
+  {id:'gama',h:'Las tres fórmulas',s:'s12',what:'Cada fórmula cubre un momento del día. En la etiqueta solo irán declaraciones de salud autorizadas en la Unión Europea.',body:`<div class="draftnote"><strong>Diseño provisional</strong><span>Los botes que ves son bocetos de trabajo. El diseño definitivo del envase y de las etiquetas todavía no está hecho.</span></div><div class="prodrow">
     <div class="prod"><div class="im"><img src="${B.foco}" alt="Bote de Meton Foco, etiqueta azul"></div><h3>Foco</h3><div class="fn">Rendimiento diurno · por la mañana</div><p>Citicolina, L-teanina, Bacopa monnieri, vitamina B5 y zinc.</p><p class="cl">El zinc contribuye a la función cognitiva normal. El ácido pantoténico contribuye al rendimiento intelectual normal.</p></div>
     <div class="prod"><div class="im"><img src="${B.memoria}" alt="Bote de Meton Memoria, etiqueta negra"></div><h3>Memoria</h3><div class="fn">Salud cerebral · cada día</div><p>Melena de león, ginkgo biloba, folato y vitaminas B12 y E.</p><p class="cl">El folato y la vitamina B12 contribuyen a la función psicológica normal. La vitamina E contribuye a proteger las células frente al daño oxidativo.</p></div>
     <div class="prod"><div class="im"><img src="${B.descanso}" alt="Bote de Meton Descanso, etiqueta grafito"></div><h3>Descanso</h3><div class="fn">Recuperación · por la noche</div><p>Ashwagandha, magnesio y vitamina B6.</p><p class="cl">El magnesio contribuye a disminuir el cansancio y la fatiga. La vitamina B6 contribuye a la función psicológica normal.</p></div>
   </div>`},
-  {id:'formato',h:'Formato',s:'s6',v:'gry',body:`<div class="capsfig"><img src="${B.caps}" alt="Cinco cápsulas vegetales blancas"></div><div class="kpis"><div><strong>60</strong><span>Cápsulas por bote</span></div><div><strong>2 al día</strong><span>Un bote, un mes</span></div><div><strong>Vegetal</strong><span>Cápsula de origen vegetal</span></div></div><div class="tags" style="margin-top:6px"><span>Vegano</span><span>Sin gluten</span><span>Sin lactosa</span><span>Sin dióxido de titanio</span></div>`},
-  {id:'precio',h:'Precio',s:'s6',v:'ink',body:`<div class="kpis" style="grid-template-columns:1fr"><div><strong>30-40 €</strong><span>Al mes, horquilla orientativa</span></div><div><strong>Suscripción</strong><span>Con descuento para quien repite cada mes</span></div><div><strong>Online</strong><span>Venta directa en nuestra tienda</span></div></div>`,src:'Precio final pendiente de definir'},
-  {id:'rigor',h:'Lo que decimos y lo que no',s:'s12',v:'blu',what:'En complementos alimenticios no vale todo. Solo comunicamos lo que la ley permite y lo que podemos demostrar.',plan:['Declaraciones de salud autorizadas por el Reglamento (UE) 432/2012, y ninguna más','Sin promesas milagro ni efectos inmediatos','La guía de uso y los ingredientes, siempre visibles']}
+  {id:'composicion',h:'Composición',s:'s12',what:'Cantidades por cápsula y por dosis diaria. Cada bote contiene 60 cápsulas y la dosis diaria es de 2 cápsulas.',body:`<div class="comp">${COMP.map(p=>`<div class="ctab"><div class="ch"><strong>${p.n}</strong><span>${p.f}</span></div><div class="tbl-wrap"><table class="ctable"><thead><tr><th>Ingrediente</th><th>Por cápsula</th><th>Por dosis diaria (2 cápsulas)</th><th>% VRN*</th></tr></thead><tbody>${p.r.map(r=>`<tr><td>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]||'—'}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div><p class="cap">*VRN: valores de referencia de nutrientes por dosis diaria (Reglamento UE 1169/2011). — Sin valor de referencia establecido. Dosis provisionales, pendientes del ajuste final de las fórmulas.</p>`},
+  {id:'formato',h:'Formato',s:'s6',v:'gry',body:`<div class="capsfig"><img src="${B.caps}" alt="Cinco cápsulas vegetales blancas"></div><div class="kpis"><div><strong>60</strong><span>Cápsulas por bote</span></div><div><strong>2 al día</strong><span>Un bote, un mes</span></div><div><strong>Vegetal</strong><span>Cápsula de origen vegetal</span></div></div>`},
+  {id:'modelo',h:'Modelo de negocio',s:'s6',v:'ink',what:'Un producto de consumo diario que se termina cada mes. Eso permite construir una relación recurrente con el cliente.',plan:['Venta directa online, en tienda propia y sin intermediarios','Suscripción mensual como forma principal de compra','Las siguientes líneas del ecosistema amplían lo que ofrecemos a cada cliente'],src:'Precios y condiciones: en definición'},
+  {id:'rigor',h:'Lo que decimos y lo que no',s:'s12',v:'blu',what:'En complementos alimenticios no vale todo, y en una marca que vende rigor, menos.',plan:['Solo declaraciones de salud autorizadas por el Reglamento (UE) 432/2012','Sin promesas milagro ni efectos inmediatos','Ingredientes y modo de uso siempre visibles']}
  ]},
- publico:{title:'Para quién', meta:'Para el atleta cognitivo: quien vive de su cabeza y quiere cuidarla con el mismo método con el que un deportista cuida el cuerpo.', mods:[
-  {id:'atleta',h:'El atleta cognitivo',s:'s12',v:'ink',body:`<p class="bigq">Profesionales, emprendedores y estudiantes que necesitan su mente a pleno rendimiento para sacar adelante su trabajo.</p>`},
-  {id:'perfiles',h:'Tres perfiles de partida',s:'s12',what:'Son nuestra primera hipótesis, todavía por validar.',body:`<div class="personas-in">
-   <div class="pin ph-hover">${fig('lucas','4/5','50% 35%')}<strong>Lucas</strong><span class="ag">26-38 años · tecnología, creativos, emprendedores</span><p>Niebla mental y pocas horas de trabajo profundo.</p><p class="ob">Su duda: ¿tiene base científica real?</p></div>
-   <div class="pin ph-hover">${fig('elena','4/5','50% 30%')}<strong>Elena</strong><span class="ag">22-32 años · opositora o doctoranda</span><p>El «disco duro lleno» y un estrés que le altera el sueño.</p><p class="ob">Su duda: no quiere nerviosismo ni dependencia.</p></div>
-   <div class="pin ph-hover">${fig('javier','4/5','50% 40%')}<strong>Javier</strong><span class="ag">38-52 años · directivo</span><p>Fatiga de tomar decisiones, insomnio y miedo al envejecimiento cerebral.</p><p class="ob">Su duda: ya toma un multivitamínico.</p></div>
+ mercado:{title:'Mercado y competencia', meta:'Un sector grande y consolidado, una categoría que crece rápido y un público al que nadie le habla todavía.', mods:[
+  {id:'mercado',h:'El mercado',s:'s6',v:'blu',body:`<div class="kpis" style="grid-template-columns:1fr"><div><strong>2.100 M€</strong><span>Complementos alimenticios en España al año</span></div><div><strong>x3</strong><span>Previsión de crecimiento de los nootrópicos en España entre 2025 y 2033</span></div></div>`,src:'Fuentes: análisis de mercado del proyecto y benchmark de octubre de 2026'},
+  {id:'publico',h:'A quién nos dirigimos',s:'s6',v:'ink',body:`<p class="bigq">Al atleta cognitivo: profesionales, emprendedores y estudiantes que necesitan su mente a pleno rendimiento.</p>`,plan:['Perfiles tecnológicos y creativos','Opositores y estudiantes de posgrado','Directivos preocupados por su salud cerebral']},
+  {id:'perfiles',h:'Tres perfiles de partida',s:'s12',what:'Nuestra primera hipótesis de cliente, todavía por validar.',body:`<div class="personas-in">
+   <div class="pin ph-hover">${fig('lucas','4/3','50% 35%')}<strong>Lucas</strong><span class="ag">26-38 años · tecnología y creativos</span><p>Niebla mental y pocas horas de trabajo profundo.</p></div>
+   <div class="pin ph-hover">${fig('elena','4/3','50% 30%')}<strong>Elena</strong><span class="ag">22-32 años · opositora o doctoranda</span><p>El «disco duro lleno» y un estrés que le altera el sueño.</p></div>
+   <div class="pin ph-hover">${fig('javier','4/3','50% 40%')}<strong>Javier</strong><span class="ag">38-52 años · directivo</span><p>Fatiga de tomar decisiones y preocupación por el envejecimiento cerebral.</p></div>
   </div><p class="cap">${IA}</p>`},
-  {id:'mercado',h:'El mercado',s:'s6',v:'blu',what:'Un mercado grande y uno pequeño que crece muy rápido.',body:`<div class="kpis" style="grid-template-columns:1fr"><div><strong>2.100 M€</strong><span>Complementos alimenticios en España al año</span></div><div><strong>x3</strong><span>Previsión de crecimiento de los nootrópicos en España entre 2025 y 2033</span></div></div>`,src:'Fuentes: análisis de mercado del proyecto y benchmark de octubre de 2026'},
-  {id:'momento',h:'Por qué ahora',s:'s6',v:'gry',plan:['El biohacking y el cuidado del rendimiento ya forman parte de la conversación','La salud mental en el trabajo preocupa cada vez más','Crece el rechazo a depender de estimulantes y energéticas']},
-  {id:'competencia',h:'Con quién competimos',s:'s12',what:'Nadie habla todavía al atleta cognitivo.',body:`<div class="tbl-wrap"><table class="ctable"><thead><tr><th>Quién</th><th>Cómo lo enfoca</th><th>Qué deja libre</th></tr></thead><tbody>
-   <tr><td>Marcas de nootrópicos con influencers</td><td>Energía rápida, con cafeína</td><td>Un método para todo el día</td></tr>
+  {id:'competencia',h:'Con quién competimos',s:'s12',what:'Hay marcas que tocan parte de la necesidad, pero ninguna la cubre entera.',body:`<div class="tbl-wrap"><table class="ctable"><thead><tr><th>Quién</th><th>Cómo lo enfoca</th><th>Qué deja libre</th></tr></thead><tbody>
+   <tr><td>Nootrópicos de influencers</td><td>Energía rápida, con cafeína</td><td>Un método para todo el día</td></tr>
    <tr><td>Nootrópicos internacionales</td><td>Producto premium sin adaptación local</td><td>Una marca española y cercana</td></tr>
    <tr><td>Suplementación deportiva</td><td>El músculo y el entrenamiento físico</td><td>La mente como algo que también se entrena</td></tr>
    <tr><td>Farmacia y multivitamínicos</td><td>Cubrir carencias generales</td><td>Rendimiento y salud cerebral a largo plazo</td></tr>
-   <tr class="us"><td>Meton</td><td>El atleta cognitivo</td><td>Rendir hoy y cuidar la mente mañana</td></tr></tbody></table></div>`}
+   <tr class="us"><td>Meton</td><td>El atleta cognitivo</td><td>Rendir hoy y cuidar la mente mañana</td></tr></tbody></table></div>`},
+  {id:'ventaja',h:'Qué nos diferencia',s:'s12',v:'gry',plan:['Una rutina completa para todo el día, no un producto suelto','Rigor: solo decimos lo que podemos demostrar','Una marca pensada para crecer más allá del suplemento']}
  ]},
- marca:{title:'Marca', meta:'Una identidad enérgica, ambiciosa y centrada en su meta, como el atleta cognitivo. Tiene que transmitir rendimiento, foco y seguridad.', mods:[
-  {id:'naming',h:'Naming',s:'s12',v:'ink',body:`<div class="naming"><div>${fig('meton','4/3','30% 45%','Metón de Atenas en la Pnyx. '+IA)}</div><div class="nm-txt"><p class="bigq">Buscábamos un nombre con fuerza, que hablara de rendimiento y no de calma.</p><p class="what">Metón de Atenas resolvió con la mente, en el 432 a. C., un problema que llevaba siglos sin solución: hacer encajar el calendario lunar y el solar. Es exactamente lo que hace un atleta cognitivo. Por eso nos llamamos Meton.</p></div></div><div class="timeline" style="--n:4;margin-top:6px"><div><strong>Qué buscábamos</strong><span>Un nombre que transmitiera fuerza, rendimiento y performance.</span></div><div><strong>Lo que descartamos</strong><span>Synesis Nutrition: sonaba a calma, un territorio que ya ocupan marcas como ZZEN Labs.</span></div><div class="now"><strong>Lo que elegimos</strong><span>Meton, en homenaje a Metón de Atenas: una mente que resuelve problemas grandes.</span></div><div><strong>Cómo lo firmamos</strong><span>«Meton, rendimiento cognitivo», una marca paraguas y no «Meton Suplementos», para que quepan el coaching, el entrenamiento y los eventos.</span></div></div>`},
-  {id:'simbolo',h:'El símbolo: una neurona',s:'s12',what:'Partimos de una neurona y quitamos lo accesorio hasta quedarnos con el núcleo y sus dendritas. Los ángulos rectos le dan un carácter técnico y fiable. Las dos mitades son dos flechas que apuntan a un mismo foco.',body:`<div class="symbuild"><div>${NEURON}<span>Neurona</span></div><div>${ESSENCE}<span>Lo esencial</span></div><div>${SYMB}<span>Un foco</span></div></div>`},
-  {id:'color',h:'Color',s:'s12',what:'Azul eléctrico para la concentración, la tecnología y la energía. Grafito para la seriedad. Blanco y negro como base. El ancho de cada franja es el peso que tiene en la marca.',body:`<div class="swatches"><div style="background:#fff;color:#0F0F0F;box-shadow:inset 0 0 0 1px #DBDBDB"><b>Blanco</b>#FFFFFF</div><div style="background:#0F0F0F;color:#fff"><b>Negro</b>#0F0F0F</div><div style="background:#3A3A3C;color:#fff"><b>Grafito</b>#3A3A3C</div><div style="background:#DBDBDB"><b>Gris</b>#DBDBDB</div><div style="background:#2D5BFF;color:#fff"><b>Azul</b>#2D5BFF</div></div>`},
-  {id:'tipografia',h:'Tipografía',s:'s7',v:'gry',what:'Space Grotesk Bold: tecnológica, con ángulos rectos en la «m» y la «n» que hablan el mismo idioma que el símbolo. Nohemi en el tagline.',body:`<div style="font-size:clamp(64px,8vw,140px);font-weight:700;letter-spacing:-.05em;line-height:.85;margin-top:8px">Aa Mm Nn</div>`},
-  {id:'tono',h:'Cómo hablamos',s:'s5',v:'blu',body:`<p class="bigq">El entrenamiento de tu mente empieza por cómo la nutres.</p>`,plan:['Riguroso','Empoderador','Directo']},
-  {id:'versiones',h:'Versiones del logotipo',s:'s12',v:'gry',body:`<div class="logos"><div style="background:#fff">${logo('#0F0F0F','#fff','#0F0F0F')}</div><div style="background:#0F0F0F">${logo('#fff','#0F0F0F','#fff')}</div><div style="background:#2D5BFF">${logo('#fff','#2D5BFF','#fff')}</div></div>`}
+ lanzamiento:{title:'Lanzamiento', meta:'Cómo vamos a salir al mercado: primero la comunidad, después el producto.', mods:[
+  {id:'comunidad',h:'Comunidad antes que producto',s:'s7',v:'ink',what:'Antes de vender una sola unidad queremos reunir a las personas interesadas en el proyecto. Son nuestra primera validación y nuestros primeros clientes.',plan:['Lista de interesados abierta desde ya','Comunicación directa con quienes nos siguen']},
+  {id:'evento',h:'Un lanzamiento con fecha',s:'s5',v:'blu',body:`<div class="kpis" style="grid-template-columns:1fr"><div><strong>Marzo de 2027</strong><span>Presentación del proyecto y salida al mercado el mismo día</span></div></div>`,plan:['Producto físico en la presentación','Coste mínimo: aprovechamos la presentación como evento']},
+  {id:'canal',h:'Canal de venta',s:'s6',what:'Venta directa online en tienda propia. Nos permite controlar la experiencia, hablar con cada cliente y aprender rápido.'},
+  {id:'despues',h:'Lo que concretaremos',s:'s6',v:'gry',what:'Lo iremos compartiendo con quienes sigan el proyecto.',plan:['Precios y condiciones de suscripción','Fechas cerradas de lanzamiento','Plan de comunicación y canales']}
  ]},
- vision:{title:'Visión', meta:'Queremos ser el referente y el acompañante del atleta cognitivo. La suplementación es solo el primer paso.', mods:[
+ hoja:{title:'Hoja de ruta', meta:'Ordenamos el proyecto por riesgos: cada paso responde a una pregunta y nos acerca a un lanzamiento con menos incertidumbre.', mods:[
+  {id:'riesgos',h:'Paso a paso',s:'s12',body:rmHTML(RM)},
+  {id:'principio',h:'Cómo decidimos',s:'s12',v:'blu',body:`<p class="bigq">No damos un paso sin cerrar el anterior. Cuando una respuesta no nos convence, ajustamos antes de seguir.</p>`}
+ ]},
+ marca:{title:'Marca', meta:'Una identidad enérgica, ambiciosa y centrada en su meta, como el atleta cognitivo.', mods:[
+  {id:'naming',h:'Naming',s:'s12',v:'ink',body:`<div class="naming"><div>${fig('meton','4/3','30% 45%','Metón de Atenas en la Pnyx. '+IA)}</div><div class="nm-txt"><p class="bigq">Buscábamos un nombre con fuerza, que hablara de rendimiento y no de calma.</p><p class="what">Metón de Atenas resolvió con la mente, en el 432 a. C., un problema que llevaba siglos sin solución: hacer encajar el calendario lunar y el solar. Es exactamente lo que hace un atleta cognitivo. Por eso nos llamamos Meton.</p></div></div><div class="timeline" style="--n:4;margin-top:6px"><div><strong>Qué buscábamos</strong><span>Un nombre que transmitiera fuerza, rendimiento y performance.</span></div><div><strong>Lo que descartamos</strong><span>Synesis Nutrition: sonaba a calma, un territorio que ya ocupan otras marcas.</span></div><div class="now"><strong>Lo que elegimos</strong><span>Meton, en homenaje a Metón de Atenas: una mente que resuelve problemas grandes.</span></div><div><strong>Cómo lo firmamos</strong><span>«Meton, rendimiento cognitivo», una marca paraguas y no «Meton Suplementos», para que quepa todo el ecosistema.</span></div></div>`},
+  {id:'tono',h:'Cómo hablamos',s:'s12',v:'blu',body:`<p class="bigq">El entrenamiento de tu mente empieza por cómo la nutres.</p>`,plan:['Riguroso','Empoderador','Directo']}
+ ]},
+ vision:{title:'Visión', meta:'Queremos ser el referente y el compañero del atleta cognitivo, y llevar la mentalidad del deporte al trabajo. La suplementación es solo la puerta de entrada.', mods:[
+  {id:'deportificar',h:'Deportificar el trabajo',s:'s12',v:'blu',body:`<p class="bigq">Queremos que el trabajo se viva como un deporte: con entrenamiento, nutrición, descanso y ganas de rendir.</p><p class="what" style="margin-top:14px">Meton no quiere ser solo una marca de nutrición. Queremos crear y liderar el Mental Fitness, y ser para el atleta cognitivo lo que un buen entrenador es para un deportista: quien le acompaña, le exige y le ayuda a sacar su mejor versión.</p><div class="sport">
+   <div><span>En el deporte</span><strong>Entrenar</strong><span>En el trabajo</span><b>Aprender y trabajar con foco</b></div>
+   <div><span>En el deporte</span><strong>Nutrirse</strong><span>En el trabajo</span><b>Suplementar la mente</b></div>
+   <div><span>En el deporte</span><strong>Recuperarse</strong><span>En el trabajo</span><b>Descansar de verdad</b></div>
+   <div><span>En el deporte</span><strong>Competir</strong><span>En el trabajo</span><b>Rendir en tu trabajo y en tus proyectos</b></div>
+  </div>`},
   {id:'ecosistema',h:'Un ecosistema, cuatro líneas',s:'s12',v:'ink',body:`<div class="eco-in">
-   <div class="pin ph-hover now">${fig('nutri','3/4','50% 60%')}<strong>Meton Nutrición</strong><span>Marzo de 2027. Tres fórmulas en cápsula.</span></div>
+   <div class="pin ph-hover now">${fig('nutri','3/4','50% 60%')}<strong>Meton Nutrición</strong><span>La primera línea. Tres fórmulas en cápsula.</span></div>
    <div class="pin ph-hover">${fig('coach','3/4','50% 40%')}<strong>Performance Coaching</strong><span>Acompañamiento para rendir más.</span></div>
    <div class="pin ph-hover">${fig('neuro','3/4','30% 50%')}<strong>Neuro-Training</strong><span>Entrenamiento de la mente.</span></div>
    <div class="pin ph-hover">${fig('summit','3/4','50% 50%')}<strong>Summits</strong><span>Eventos y experiencias para la comunidad.</span></div>
   </div><p class="cap">${IA}</p>`},
-  {id:'crecer',h:'Cómo crecemos',s:'s7',what:'Empezamos pequeños y con foco: tres referencias. Desde ahí, la marca puede crecer en varias direcciones.',plan:['Más fórmulas: adaptógenos y antioxidantes','Suscripción mensual','Aplicaciones y herramientas de entrenamiento cognitivo']},
-  {id:'lanzamiento',h:'Lanzamiento',s:'s5',v:'blu',body:`<div class="kpis" style="grid-template-columns:1fr"><div><strong>Marzo de 2027</strong><span>Presentamos el proyecto y Meton sale al mercado el mismo día</span></div></div>`,plan:['Producto físico en la presentación','Lista de espera abierta desde ya']}
+  {id:'crecer',h:'Cómo crecemos',s:'s7',what:'Empezamos pequeños y con foco. Cada nueva línea se apoya en la misma marca y en los mismos clientes.',plan:['Más fórmulas: adaptógenos y antioxidantes','Suscripción mensual','Herramientas y aplicaciones de entrenamiento cognitivo']},
+  {id:'por-que',h:'Por qué importa',s:'s5',v:'blu',body:`<p class="bigq">Una marca que no depende de un solo producto.</p>`}
  ]},
  equipo:{title:'Equipo', meta:'Dos fundadores con una idea clara: que la mente reciba el mismo cuidado que el cuerpo.', mods:[
   {id:'fundadores',h:'Fundadores',s:'s12',body:`<div class="teamfig"><div class="pic"><img class="ph" src="${B.team}" alt="Jorge Iñigo y Jorge Martínez, espalda con espalda"></div><div class="who"><div class="member"><div class="ini">JI</div><h3>Jorge Iñigo Adiego</h3><p>Cofundador.</p></div><div class="member" style="background:#3A3A3C"><div class="ini">JM</div><h3>Jorge Martínez</h3><p>Cofundador.</p></div></div></div>`},
-  {id:'contacto',h:'Hablemos',s:'s12',v:'blu',what:'Si eres profesor o estudiante del centro y te ha quedado alguna duda, o quieres probar Meton antes que nadie, apúntate a la lista de espera.',body:`<div><a class="btn btn-white" href="#/inicio/lista-h">Ir a la lista de espera</a></div>`}
+  {id:'buscamos',h:'Qué buscamos de ti',s:'s12',v:'blu',what:'Si te hemos pasado esta web, es porque tu opinión nos importa.',plan:['Que sigas el proyecto y nos digas qué ves','Contactos y consejo de quien ya ha recorrido este camino','Cuando cerremos cifras, la posibilidad de hablar de inversión'],body:`<div><a class="btn btn-white" href="#/inicio/seguir-h">Sigue el proyecto</a></div>`}
  ]}
 };
 
@@ -798,8 +905,13 @@ document.querySelectorAll('.symbuild .draw path').forEach(p=>{try{p.style.setPro
 document.getElementById('tree').innerHTML = PAGES.map((p,i)=>{
   const subs = p.subs || INNER[p.id].mods.filter(m=>m.id).map(m=>[m.h,m.id]);
   return `<div class="node ${p.id==='inicio'?'home':''}" style="transition-delay:${120+i*40}ms"><a href="#/${p.id}">${p.t} ${ARR}</a><ul>${subs.map(s=>`<li><a href="#/${p.id}/${s[1]}">${s[0]}</a></li>`).join('')}</ul></div>`}).join('');
-const LISTA_URL = ''; // pega aquí el enlace del formulario de la lista de espera
-const lb=document.getElementById('lista-btn'); if(LISTA_URL){lb.href=LISTA_URL;lb.target='_blank';lb.rel='noopener'}else{lb.addEventListener('click',e=>{e.preventDefault();lb.firstChild.textContent='Formulario disponible muy pronto '})}
+document.getElementById('rm-home').innerHTML = rmHTML(RM);
+const FORM_EMBED = ''; // pega aquí el enlace del Google Form (terminado en /viewform?embedded=true)
+const fb=document.getElementById('formbox');
+if(FORM_EMBED){ fb.innerHTML=`<iframe src="${FORM_EMBED}" title="Formulario para seguir el proyecto" loading="lazy"></iframe>`; }
+else { fb.innerHTML=`<div class="fh">Quiero estar al tanto</div><form id="ff" novalidate><label for="f-n">Nombre</label><input id="f-n" name="nombre" autocomplete="name"><label for="f-e">Correo electrónico</label><input id="f-e" name="correo" type="email" autocomplete="email"><label for="f-r">Cómo nos conoces</label><select id="f-r" name="relacion"><option>Profesor o profesora</option><option>Profesional del sector</option><option>Conocido del equipo</option><option>Otro</option></select><button class="btn btn-blue" type="submit">Quiero seguir el proyecto</button><p class="fine" id="f-msg">Solo usaremos tu correo para contarte cómo avanza Meton.</p></form>`;
+  document.getElementById('ff').addEventListener('submit',e=>{e.preventDefault();document.getElementById('f-msg').textContent='El formulario se activará en los próximos días. Mientras tanto, escríbenos directamente.';});
+}
 
 /* ---------- ROUTER + WIPE ---------- */
 const wipe = document.getElementById('wipe');
@@ -811,7 +923,7 @@ function show(page, anchor){
   document.querySelectorAll('.nav ul a').forEach(a=>a.toggleAttribute('aria-current', a.getAttribute('href')==='#/'+page) || a.removeAttribute('aria-current'));
   document.querySelectorAll('.nav ul a').forEach(a=>{ if(a.getAttribute('href')==='#/'+page) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   const pg = PAGES.find(p=>p.id===page);
-  document.title = (page==='inicio'?'':pg.t+' · ')+'Meton, rendimiento cognitivo · Proyecto Apolo';
+  document.title = (page==='inicio'?'':pg.t+' · ')+'Meton, rendimiento cognitivo';
   const target = anchor && document.getElementById(anchor);
   if(target){ setTimeout(()=>target.scrollIntoView({block:'start'}),30); } else window.scrollTo(0,0);
   observe(document.getElementById('p-'+page));
@@ -894,12 +1006,12 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(cu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHome();else if(current==='inicio'&&!reduce){raf=requestAnimationFrame(draw)}});
 
 /* ---------- METONIC CYCLE ---------- */
-const cyc=document.getElementById('cycle'); cyc.innerHTML='<i></i>'.repeat(19);
+const cyc=document.getElementById('cycle'); if(cyc) cyc.innerHTML='<i></i>'.repeat(19);
 let cycDone=false;
-function cycleRun(){ if(cycDone) return; const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){cycDone=true;ob.disconnect();[...cyc.children].forEach((b,i)=>setTimeout(()=>b.classList.add('lit'),reduce?0:i*70))}},{threshold:.4}); ob.observe(cyc) }
+function cycleRun(){ if(cycDone||!cyc) return; const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){cycDone=true;ob.disconnect();[...cyc.children].forEach((b,i)=>setTimeout(()=>b.classList.add('lit'),reduce?0:i*70))}},{threshold:.4}); ob.observe(cyc) }
 
 /* ---------- COUNTDOWN ---------- */
-function countdown(){const d=Math.max(0,Math.ceil((new Date(2027,2,1)-new Date())/864e5));const el=document.getElementById('cd-days');el.textContent=d;if(reduce){el.textContent=d;return}let s=null;const step=n=>{if(!s)s=n;const f=Math.min(1,(n-s)/1400);el.textContent=Math.round(d*(1-Math.pow(1-f,3)));if(f<1)requestAnimationFrame(step)};const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){ob.disconnect();requestAnimationFrame(step)}});ob.observe(el)}
+function countdown(){const d=Math.max(0,Math.ceil((new Date(2027,2,1)-new Date())/864e5));const el=document.getElementById('cd-days');if(!el)return;el.textContent=d;if(reduce){el.textContent=d;return}let s=null;const step=n=>{if(!s)s=n;const f=Math.min(1,(n-s)/1400);el.textContent=Math.round(d*(1-Math.pow(1-f,3)));if(f<1)requestAnimationFrame(step)};const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){ob.disconnect();requestAnimationFrame(step)}});ob.observe(el)}
 
 /* ---------- JORNADA (live) ---------- */
 const PROD = {
