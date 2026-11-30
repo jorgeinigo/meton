@@ -211,6 +211,61 @@ p + p{margin-top:1em}
 .formbox .fine{font-size:13px;color:#5a5a5e;margin-top:14px;line-height:1.4}
 @media (max-width:900px){.follow .l,.follow .formbox{grid-column:1 / -1}.follow .formbox{margin-top:40px}}
 
+/* ---------- GATE (pop-up de entrada) ---------- */
+.gate{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,15,15,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.gate.on{display:flex}
+.gate .gp{position:relative;width:min(720px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:var(--ink);display:flex;flex-direction:column;animation:gin .5s var(--ease) both}
+@keyframes gin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.gate .bar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:0}
+.gate .bar i{height:4px;background:var(--grey);transition:background .3s}
+.gate .bar i.on{background:var(--blue)}
+.gate .gb{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;min-height:min(520px,calc(100vh - 80px))}
+.gate .kick{font-size:14px;font-weight:600;color:var(--blue);letter-spacing:.02em}
+.gate h2{font-size:clamp(28px,4.2vw,46px);font-weight:700;letter-spacing:-.035em;line-height:1.04;margin-top:12px;max-width:16em}
+.gate .gi{margin-top:16px;font-size:17px;line-height:1.5;color:#3a3a3c;max-width:34em}
+.gate .hint{margin-top:10px;font-size:15px;color:#5a5a5e}
+.gate form{display:flex;flex-direction:column;flex:1}
+.gate .step{display:none;flex-direction:column;flex:1}
+.gate .step.on{display:flex;animation:gstep .35s var(--ease) both}
+@keyframes gstep{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.gate .opts{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.gate .opt{position:relative;display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 16px;background:var(--paper-2);cursor:pointer;font-size:17px;font-weight:500;transition:background .2s,color .2s}
+.gate .opt:hover{background:#e7e7ea}
+.gate .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.gate .opt .mk{flex:none;width:18px;height:18px;border:2px solid var(--ink);background:transparent;transition:background .2s,border-color .2s}
+.gate .opt.rad .mk{border-radius:50%}
+.gate .opt:has(input:checked){background:var(--blue);color:#fff}
+.gate .opt:has(input:checked) .mk{background:#fff;border-color:#fff}
+.gate .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.gate .opt.dis{opacity:.4;pointer-events:none}
+.gate .oth{display:none;margin-top:8px}
+.gate .oth.on{display:block}
+.gate input[type=text],.gate input[type=email]{width:100%;height:56px;padding:0 16px;font:inherit;font-size:18px;background:var(--paper-2);border:0;border-radius:0;color:var(--ink)}
+.gate input[type=text]:focus,.gate input[type=email]:focus{outline:3px solid var(--blue);outline-offset:0}
+.gate .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:28px}
+.gate .scale .opt{flex-direction:column;justify-content:center;gap:0;min-height:76px;font-size:28px;font-weight:700;letter-spacing:-.03em;padding:12px 4px;text-align:center}
+.gate .ends{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font-size:14px;color:#5a5a5e}
+.gate .consent{display:flex;gap:12px;align-items:flex-start;margin-top:20px;font-size:14px;line-height:1.45;color:#3a3a3c;cursor:pointer}
+.gate .consent input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--blue)}
+.gate .err{min-height:20px;margin-top:12px;font-size:14px;font-weight:600;color:#C2261F}
+.gate .nav2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:24px}
+.gate .nav2 .btn{height:52px}
+.gate .back{background:none;border:0;padding:0 4px;font:inherit;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;height:52px}
+.gate .back[hidden]{visibility:hidden;display:block}
+.gate .skip{align-self:center;margin-top:14px;background:none;border:0;font:inherit;font-size:13px;color:#8a8a90;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.gate .skip:hover{color:var(--ink)}
+.gate .ok{display:none;flex-direction:column;flex:1;justify-content:center}
+.gate.done .ok{display:flex}
+.gate.done form,.gate.done .bar,.gate.done .skip,.gate.done .intro{display:none}
+.gate .intro{margin-bottom:36px;padding-bottom:28px;border-bottom:1px solid var(--grey)}
+.gate .intro h2{font-size:clamp(30px,4.6vw,52px)}
+.gate .step h2{font-size:clamp(26px,3.4vw,38px)}
+.gate .step[data-i="0"] .kick{display:none}
+.gate .ok .btn{margin-top:28px;align-self:flex-start}
+.formbox .fp{margin-top:16px;font-size:17px;line-height:1.5;color:#3a3a3c}
+@media (max-width:640px){.gate{padding:0;align-items:stretch}.gate .gp{max-height:none;height:100%}.gate .gb{min-height:0;flex:1}.gate .scale .opt{font-size:24px;min-height:64px}}
+@media (prefers-reduced-motion:reduce){.gate .gp,.gate .step.on{animation:none}}
+
 /* ---------- MANIFESTO ---------- */
 .mani{padding:0;background:var(--ink);color:#fff}
 .mani .split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);min-height:100vh}
@@ -906,12 +961,103 @@ document.getElementById('tree').innerHTML = PAGES.map((p,i)=>{
   const subs = p.subs || INNER[p.id].mods.filter(m=>m.id).map(m=>[m.h,m.id]);
   return `<div class="node ${p.id==='inicio'?'home':''}" style="transition-delay:${120+i*40}ms"><a href="#/${p.id}">${p.t} ${ARR}</a><ul>${subs.map(s=>`<li><a href="#/${p.id}/${s[1]}">${s[0]}</a></li>`).join('')}</ul></div>`}).join('');
 document.getElementById('rm-home').innerHTML = rmHTML(RM);
-const FORM_EMBED = ''; // pega aquí el enlace del Google Form (terminado en /viewform?embedded=true)
-const fb=document.getElementById('formbox');
-if(FORM_EMBED){ fb.innerHTML=`<iframe src="${FORM_EMBED}" title="Formulario para seguir el proyecto" loading="lazy"></iframe>`; }
-else { fb.innerHTML=`<div class="fh">Quiero estar al tanto</div><form id="ff" novalidate><label for="f-n">Nombre</label><input id="f-n" name="nombre" autocomplete="name"><label for="f-e">Correo electrónico</label><input id="f-e" name="correo" type="email" autocomplete="email"><label for="f-r">Cómo nos conoces</label><select id="f-r" name="relacion"><option>Profesor o profesora</option><option>Profesional del sector</option><option>Conocido del equipo</option><option>Otro</option></select><button class="btn btn-blue" type="submit">Quiero seguir el proyecto</button><p class="fine" id="f-msg">Solo usaremos tu correo para contarte cómo avanza Meton.</p></form>`;
-  document.getElementById('ff').addEventListener('submit',e=>{e.preventDefault();document.getElementById('f-msg').textContent='El formulario se activará en los próximos días. Mientras tanto, escríbenos directamente.';});
+/* ---------- GATE: encuesta de entrada (Google Forms) ---------- */
+const GATE_POST='https://docs.google.com/forms/d/e/1FAIpQLSeceUrRNoaVkp9YE6ghTnBHI8opgH9eBm5tScgxpiiArgaDgA/formResponse';
+const GATE_KEY='meton_gate_v1';
+const GQ=[
+ {id:'email',t:'email',e:'entry.1515391980',q:'¿A qué correo te contamos los avances?',h:'Solo para avisarte cuando haya novedades de verdad.'},
+ {id:'perfil',t:'one',e:'entry.2114730576',q:'¿Cuál es tu perfil?',o:['Estudiante o docente','Directivo','Profesional por cuenta ajena','Autónomo o emprendedor','Otro']},
+ {id:'cerebro',t:'scale',e:'entry.2005717403',q:'¿Cuánto depende tu trabajo o estudio de tu cerebro?',lo:'Poco',hi:'Es mi herramienta principal'},
+ {id:'problema',t:'multi',max:2,e:'entry.753090258',q:'¿Cuál es tu mayor problema de rendimiento mental?',h:'Elige hasta dos.',submitQ:'¿Cuál es tu mayor problema de rendimiento mental? (máximo dos)',o:['Falta de foco o concentración','Memoria','Mal descanso o sueño','Fatiga mental o estrés','Otro']},
+ {id:'rendir',t:'multi',e:'entry.1070838146',q:'¿Qué haces cuando tienes que rendir mejor cognitivamente?',h:'Puedes marcar varias.',o:['Café o bebidas energéticas','Suplementos','Apps, técnicas o rutinas de foco','Deporte o descanso','Nada en particular'],other:true},
+ {id:'largo',t:'one',e:'entry.295465904',q:'¿Haces algo para cuidar tu salud cerebral a largo plazo?',o:['Sí, de forma habitual','A veces','No, pero me gustaría','No me lo había planteado']},
+ {id:'interes',t:'scale',e:'entry.56067933',q:'¿Cuánto te interesaría un suplemento pensado para el rendimiento cognitivo?',lo:'Nada',hi:'Muchísimo'},
+ {id:'freno',t:'multi',e:'entry.1258092978',q:'¿Qué te frenaría a probarlo?',h:'Puedes marcar varias.',o:['El precio','No me fío de los ingredientes','No creo que funcione','Prefiero mejorar con hábitos','Nada, lo probaría'],other:true}
+];
+const gget=()=>{try{return localStorage.getItem(GATE_KEY)}catch(e){return null}};
+const gset=v=>{try{localStorage.setItem(GATE_KEY,v)}catch(e){}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function stepHTML(q,i){
+  const last=i===GQ.length-1;
+  let b='';
+  if(q.t==='email') b=`<input type="email" id="g-email" name="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" aria-label="Correo electrónico" required><label class="consent"><input type="checkbox" id="g-consent"><span>Acepto que Meton use mi correo para contarme cómo avanza el proyecto y que mis respuestas sirvan para conocer mejor a su público. Puedo pedir mi baja en cualquier momento al equipo.</span></label>`;
+  else if(q.t==='scale') b=`<div class="scale" role="radiogroup" aria-label="${esc(q.q)}">${[1,2,3,4,5].map(n=>`<label class="opt rad"><input type="radio" name="${q.id}" value="${n}"><span>${n}</span></label>`).join('')}</div><div class="ends"><span>1 · ${q.lo}</span><span>5 · ${q.hi}</span></div>`;
+  else { const kind=q.t==='one'?'radio':'checkbox'; b=`<div class="opts" role="${q.t==='one'?'radiogroup':'group'}" aria-label="${esc(q.q)}">${q.o.map(o=>`<label class="opt ${kind==='radio'?'rad':''}"><input type="${kind}" name="${q.id}" value="${esc(o)}"><span class="mk"></span><span>${o}</span></label>`).join('')}${q.other?`<label class="opt"><input type="checkbox" name="${q.id}" value="__other__"><span class="mk"></span><span>Otro</span></label>`:''}</div>${q.other?`<div class="oth" data-oth="${q.id}"><input type="text" name="${q.id}-otro" placeholder="Cuéntanos cuál" aria-label="Otro, especifica"></div>`:''}`; }
+  return `<div class="step" data-i="${i}"><div class="kick">${i+1} de ${GQ.length}</div><h2>${q.q}</h2>${q.h?`<p class="hint">${q.h}</p>`:''}${b}<div class="err" role="alert" aria-live="polite"></div></div>`;
 }
+const gate=document.createElement('div');
+gate.className='gate';gate.id='gate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-labelledby','g-title');
+gate.innerHTML=`<div class="gp"><div class="bar" aria-hidden="true">${GQ.map(()=>'<i></i>').join('')}</div><div class="gb"><div class="intro" id="g-intro"><div class="kick">Antes de entrar</div><h2 id="g-title">Ayúdanos a conocerte.</h2><p class="gi">Estamos construyendo Meton para personas cuyo trabajo depende de su cabeza. Son ${GQ.length} preguntas y te llevan menos de un minuto. Y te avisamos cuando haya novedades.</p></div><form id="g-form" novalidate>${GQ.map(stepHTML).join('')}<div class="nav2"><button class="back" type="button" id="g-back" hidden>Atrás</button><button class="btn btn-blue" type="submit" id="g-next">Empezar</button></div></form><button class="skip" type="button" id="g-skip">Ahora no</button><div class="ok" id="g-ok"><div class="kick">Hecho</div><h2>Ya estás dentro.</h2><p class="gi">Gracias por ayudarnos a entender mejor a quien tenemos delante. Te escribiremos cuando haya algo que contar.</p><button class="btn btn-blue" type="button" id="g-enter">Entrar a la web</button></div></div></div>`;
+document.body.appendChild(gate);
+const gform=gate.querySelector('#g-form'), gsteps=[...gate.querySelectorAll('.step')], gbar=[...gate.querySelectorAll('.bar i')];
+const gnext=gate.querySelector('#g-next'), gback=gate.querySelector('#g-back'), gintro=gate.querySelector('#g-intro');
+let gi=0, gsubmitting=false, lastFocus=null;
+function gshow(i){
+  gi=i; gsteps.forEach((s,k)=>s.classList.toggle('on',k===i));
+  gbar.forEach((b,k)=>b.classList.toggle('on',k<=i));
+  gintro.style.display=i===0?'':'none';
+  gback.hidden=i===0;
+  gnext.textContent = i===0?'Empezar':(i===GQ.length-1?'Enviar':'Siguiente');
+  gnext.disabled=false;
+  const f=gsteps[i].querySelector('input'); if(f&&i===0) setTimeout(()=>f.focus({preventScroll:true}),60);
+  gate.querySelector('.gb').scrollTop=0;
+}
+function gvalue(q){
+  const s=gsteps[GQ.indexOf(q)];
+  if(q.t==='email') return s.querySelector('#g-email').value.trim();
+  return [...s.querySelectorAll('input:checked')].map(x=>x.value);
+}
+function gvalid(i){
+  const q=GQ[i], s=gsteps[i], err=s.querySelector('.err'); err.textContent='';
+  if(q.t==='email'){
+    const v=gvalue(q); if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){err.textContent='Escribe un correo válido.';s.querySelector('#g-email').focus();return false}
+    if(!s.querySelector('#g-consent').checked){err.textContent='Necesitamos tu consentimiento para continuar.';return false}
+    return true;
+  }
+  const v=gvalue(q); if(!v.length){err.textContent=q.t==='scale'?'Elige un valor del 1 al 5.':'Elige al menos una opción.';return false}
+  if(v.includes('__other__')){const o=s.querySelector('.oth input'); if(!o.value.trim()){err.textContent='Cuéntanos cuál es ese "otro".';o.focus();return false}}
+  return true;
+}
+function gclose(){gate.classList.remove('on');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function gopen(){lastFocus=document.activeElement;gate.classList.add('on');document.body.style.overflow='hidden';gshow(gi)}
+function gbody(){
+  const p=new URLSearchParams();
+  GQ.forEach(q=>{
+    const v=gvalue(q);
+    if(q.t==='email') p.append(q.e,v);
+    else if(q.t==='scale'||q.t==='one'){ p.append(q.e,v[0]); }
+    else v.forEach(x=>{ if(x==='__other__'){p.append(q.e,'__other_option__');p.append(q.e+'.other_option_response',gsteps[GQ.indexOf(q)].querySelector('.oth input').value.trim())} else p.append(q.e,x)});
+  });
+  return p;
+}
+async function gsend(){
+  if(gsubmitting) return; gsubmitting=true; gnext.disabled=true; gnext.textContent='Enviando…';
+  const err=gsteps[GQ.length-1].querySelector('.err'); err.textContent='';
+  try{ await fetch(GATE_POST,{method:'POST',mode:'no-cors',body:gbody()}); gset('done'); gate.classList.add('done'); gate.querySelector('#g-enter').focus(); fillFollow(); }
+  catch(e){ err.textContent='No hemos podido enviarlo. Revisa tu conexión e inténtalo de nuevo.'; gnext.disabled=false; gnext.textContent='Enviar'; }
+  gsubmitting=false;
+}
+gform.addEventListener('submit',e=>{e.preventDefault(); if(gi>0 && !gvalid(gi)) return; if(gi===0 && !gvalid(0)) return; if(gi<GQ.length-1) gshow(gi+1); else gsend();});
+gback.addEventListener('click',()=>{ if(gi>0) gshow(gi-1)});
+gate.querySelector('#g-skip').addEventListener('click',()=>{ gset('skip'); gclose(); });
+gate.querySelector('#g-enter').addEventListener('click',gclose);
+gate.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(gate.classList.contains('done')) gclose(); else { gset('skip'); gclose(); } } });
+gate.addEventListener('change',e=>{
+  const s=e.target.closest('.step'); if(!s) return; const i=+s.dataset.i, q=GQ[i];
+  s.querySelector('.err').textContent='';
+  if(q.max){ const all=[...s.querySelectorAll('input[type=checkbox]')], n=all.filter(x=>x.checked).length; all.forEach(x=>x.closest('.opt').classList.toggle('dis',!x.checked&&n>=q.max)); }
+  const oth=s.querySelector('.oth'); if(oth){ const on=s.querySelector('input[value="__other__"]').checked; oth.classList.toggle('on',on); if(on) oth.querySelector('input').focus(); }
+  if((q.t==='one'||q.t==='scale') && i<GQ.length-1 && e.target.checked) setTimeout(()=>{ if(gi===i) gshow(i+1) },260);
+});
+/* Sección "Sigue el proyecto": unificada con la encuesta */
+const fb=document.getElementById('formbox');
+function fillFollow(){
+  if(gget()==='done') fb.innerHTML=`<div class="fh">Ya estás en la lista.</div><p class="fp">Gracias por seguirnos. Te escribiremos cuando haya novedades de verdad.</p>`;
+  else fb.innerHTML=`<div class="fh">Quiero estar al tanto</div><p class="fp">Responde unas preguntas rápidas y déjanos tu correo. Menos de un minuto.</p><button class="btn btn-blue" type="button" id="open-gate">Unirme a la lista</button><p class="fine">Solo usaremos tu correo para contarte cómo avanza Meton.</p>`;
+  const b=document.getElementById('open-gate'); if(b) b.addEventListener('click',()=>{gate.classList.remove('done');gopen()});
+}
+fillFollow();
+if(!gget()) setTimeout(gopen,700);
 
 /* ---------- ROUTER + WIPE ---------- */
 const wipe = document.getElementById('wipe');
