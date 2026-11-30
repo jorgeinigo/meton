@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meton, rendimiento cognitivo · Presentación de la idea</title>
+<style>
+/* ---------- Fuentes locales (sin internet) ---------- */
+@font-face { font-family: "Space Grotesk"; src: url("assets/fonts/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; font-display: block; }
+/* Nohemi: coloca el archivo en assets/fonts/Nohemi-Regular.otf (y -Medium) para activarla. Si falta, se usa Space Grotesk. */
+@font-face { font-family: "Nohemi"; src: local("Nohemi Regular"), local("Nohemi-Regular"), url("assets/fonts/Nohemi-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nohemi"; src: local("Nohemi Medium"), local("Nohemi-Medium"), url("assets/fonts/Nohemi-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+
+:root {
+  /* Colores extraídos del PDF "Logos y variantes" (el manual no da códigos) */
+  --blue: #2E5CFF; --black: #0F0F0F; --graphite: #3B3B3D; --light: #DBDBDB; --mist: #F2F2F3; --white: #FFFFFF;
+  --head: "Space Grotesk", system-ui, sans-serif;
+  --body: "Nohemi", "Space Grotesk", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --m: 96px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+body { font-family: var(--body); color: var(--black); -webkit-font-smoothing: antialiased; }
+body.idle { cursor: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ---------- Escenario 16:9 escalado ---------- */
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+.stage { position: relative; width: 1600px; height: 900px; overflow: hidden; transform-origin: center center; }
+/* centrado independiente del tamaño de la ventana */
+#viewport .stage { position: absolute; left: 50%; top: 50%; margin: -450px 0 0 -800px; }
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 450ms var(--ease-out), visibility 0s linear 450ms; }
+.slide.active, .slide.leaving { visibility: visible; transition: opacity 450ms var(--ease-out), visibility 0s; }
+.slide.active { opacity: 1; z-index: 2; }
+.slide.leaving { opacity: 0; z-index: 1; }
+.light { background: var(--white); color: var(--black); }
+.dark { background: var(--black); color: var(--white); }
+.blue { background: var(--blue); color: var(--white); }
+#blackout { position: absolute; inset: 0; background: #000; z-index: 20; opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease-out); }
+#blackout.on { opacity: 1; }
+
+/* ---------- Entrada escalonada al llegar a la diapositiva ---------- */
+.in { opacity: 0; transform: translateY(18px); transition: opacity 650ms var(--ease-out), transform 650ms var(--ease-out); transition-delay: calc(var(--i, 0) * 110ms + 100ms); }
+.slide.active .in { opacity: 1; transform: none; }
+.slide:not(.active):not(.leaving) .in { transition: none; }
+.slide.leaving .in, .slide.static .in { opacity: 1; transform: none; transition: none; }
+.in.fade { transform: none; }
+.in.left { transform: translateX(-28px); }
+.in.rise { transform: translateY(40px); transition-duration: 900ms; }
+.in.grow { transform: scale(.95); transition-duration: 900ms; }
+.in.draw { opacity: 1; transform: scaleX(0); transform-origin: left center; transition-duration: 1100ms; }
+.slide.active .in.draw { transform: scaleX(1); }
+
+/* ---------- Pasos (se revelan con cada pulsación) ---------- */
+.st { opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); transition-delay: calc(var(--j, 0) * 80ms); }
+.st.on { opacity: 1; transform: none; }
+.st.fade { transform: none; }
+.st.grow { transform: scale(.95); }
+.st.draw { opacity: 1; transform: scaleX(0); transform-origin: left center; transition-duration: 700ms; }
+.st.draw.on { transform: scaleX(1); }
+.noanim, .noanim * { transition: none !important; }
+
+/* ---------- Retícula y jerarquía ---------- */
+.label { position: absolute; left: var(--m); top: 64px; font: 500 15px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; }
+.light .label { color: var(--graphite); }
+.dark .label { color: #9A9A9E; }
+.blue .label { color: rgba(255,255,255,.8); }
+.title { position: absolute; left: var(--m); top: 112px; width: 1408px; font: 700 60px/1.06 var(--head); letter-spacing: -.02em; }
+.statement { position: absolute; left: var(--m); top: 250px; width: 1180px; font: 700 92px/1.02 var(--head); letter-spacing: -.03em; }
+.statement.md { font-size: 80px; }
+.kicker { font: 500 15px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--graphite); }
+.muted { color: var(--graphite); }
+.dark .muted { color: #A4A4A8; }
+.abs { position: absolute; }
+.dot { border-radius: 50%; }
+
+/* ---------- Indicador y UI ---------- */
+#counter { position: absolute; right: var(--m); bottom: 52px; font: 500 14px/1 var(--body); letter-spacing: .14em; z-index: 10; color: var(--graphite); pointer-events: none; }
+.stage[data-theme="dark"] #counter { color: #8C8C90; }
+.stage[data-theme="blue"] #counter { color: rgba(255,255,255,.75); }
+.stage[data-theme="none"] #counter { opacity: 0; }
+#counter .steps { display: inline-flex; gap: 6px; margin-right: 16px; vertical-align: middle; }
+#counter .steps i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .3; transition: opacity 200ms var(--ease-out); }
+#counter .steps i.on { opacity: 1; }
+
+#notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; background: rgba(15,15,15,.94); color: #EDEDED; font: 400 20px/1.5 var(--body); padding: 22px 32px 28px; z-index: 50; transform: translateY(100%); transition: transform 300ms var(--ease-out); border-top: 1px solid #2a2a2c; }
+#notes-panel.open { transform: none; }
+#notes-panel .who, #p-notes .who { font: 500 13px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: #7f9bff; margin-bottom: 10px; }
+.notes { display: none; }
+
+#help { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(15,15,15,.9); color: #ddd; font: 400 14px/1.4 var(--body); padding: 10px 18px; border-radius: 999px; z-index: 60; transition: opacity 600ms var(--ease-out); pointer-events: none; white-space: nowrap; }
+#help.hide { opacity: 0; }
+
+/* ---------- 1 · Portada ---------- */
+.cover-logo { position: absolute; left: 50%; top: 50%; width: 1000px; height: 269px; transform: translate(-50%, -58%); display: flex; align-items: center; }
+.cover-logo .sym { width: 269px; height: 269px; }
+.cover-logo .word { width: 692px; height: 269px; margin-left: 39px; }
+.cover-foot { position: absolute; bottom: 64px; font: 400 20px/1 var(--body); color: rgba(255,255,255,.92); }
+
+/* ---------- 2 · Contador de cafés ---------- */
+.cups { position: absolute; left: var(--m); top: 420px; width: 1408px; display: flex; flex-wrap: wrap; gap: 16px 14px; min-height: 140px; }
+.cup { width: 64px; height: 64px; opacity: 0; transform: scale(.9); transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.cup.on { opacity: 1; transform: none; }
+.cup svg { width: 100%; height: 100%; display: block; }
+.cafe-line { position: absolute; left: var(--m); top: 680px; font: 400 40px/1.2 var(--body); color: #A4A4A8; opacity: 0; transition: opacity 300ms var(--ease-out); }
+.cafe-line.on { opacity: 1; }
+.cafe-line b { font: 700 40px/1 var(--head); color: #fff; font-variant-numeric: tabular-nums; }
+.cafe-ctl { position: absolute; left: var(--m); bottom: 52px; display: flex; gap: 10px; align-items: center; }
+.cafe-ctl button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #4a4a4e; color: #cfcfd2; font: 500 22px/1 var(--head); display: grid; place-items: center; transition: transform 140ms var(--ease-out), border-color 200ms ease; }
+.cafe-ctl button:active { transform: scale(.94); }
+.cafe-ctl span { font: 400 14px/1 var(--body); color: #6f6f74; margin-left: 8px; letter-spacing: .04em; }
+@media (hover: hover) and (pointer: fine) { .cafe-ctl button:hover { border-color: #8C8C90; } }
+.cafe-ref { color: var(--graphite); font-size: 22px; }
+
+/* ---------- 3 · Problema ---------- */
+.col { position: absolute; top: 300px; width: 600px; }
+.col h3 { font: 700 30px/1 var(--head); margin-bottom: 34px; }
+.row { display: flex; align-items: center; gap: 26px; height: 74px; font: 400 30px/1 var(--body); }
+.row .dot { width: 30px; height: 30px; flex: none; }
+.dash { border: 2px dashed #B3B3B7; }
+
+/* Problema animado (3 y 4) */
+.row .ico { width: 48px; height: 48px; border-radius: 50%; flex: none; display: block; }
+.row .ico svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.row .ico.dash { border: 2px dashed #B3B3B7; }
+.ico svg *, .pnl-art * { transform-box: fill-box; }
+.ic-lift { animation: ic-lift 1.6s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes ic-lift { from { transform: translateY(3px); } to { transform: translateY(-4px); } }
+.ic-leaf { transform-origin: 0% 100%; animation: ic-leaf 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes ic-leaf { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+.ic-z { font: 700 12px/1 var(--head); fill: #FFFFFF; opacity: 0; animation: ic-z 3s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.ic-z.z2 { animation-delay: 1.5s; }
+@keyframes ic-z { 0% { opacity: 0; transform: translate(0, 4px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(3px, -6px); } }
+.ic-rock { transform-origin: center; animation: ic-rock 2.6s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes ic-rock { from { transform: rotate(-25deg); } to { transform: rotate(10deg); } }
+.ic-steam { opacity: 0; animation: ic-steam 2.2s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.ic-steam.s2 { animation-delay: .5s; } .ic-steam.s3 { animation-delay: 1s; }
+@keyframes ic-steam { 0% { opacity: 0; transform: translateY(3px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-5px); } }
+.pnl-art { position: absolute; left: 48px; bottom: 40px; width: 260px; height: 150px; overflow: visible; }
+.gym-bar { animation: gym-lift 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes gym-lift { from { transform: translateY(26px); } to { transform: translateY(-14px); } }
+.gym-shadow { transform-origin: center; animation: gym-shadow 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes gym-shadow { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(.75); opacity: .5; } }
+.type { transform-origin: left center; transform: scaleX(0); animation: type 6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.type.t2 { animation-name: type2; } .type.t3 { animation-name: type3; } .type.t4 { animation-name: type4; }
+@keyframes type  { 0% { transform: scaleX(0); opacity: 1; } 12%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes type2 { 0%, 14% { transform: scaleX(0); opacity: 1; } 28%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes type3 { 0%, 30% { transform: scaleX(0); opacity: 1; } 42%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes type4 { 0%, 44% { transform: scaleX(0); opacity: 1; } 58%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+.caret { animation: caret 1s steps(1) infinite; }
+@keyframes caret { 0% { opacity: 1; } 50% { opacity: 0; } }
+.slide:not(.active) .ico *, .slide:not(.active) .pnl-art * { animation-play-state: paused; }
+.p-frame .ico *, .p-frame .pnl-art * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ico *, .pnl-art * { animation: none !important; } .type { transform: none; } .ic-steam, .ic-z { opacity: .8; } }
+@media print { .ico *, .pnl-art * { animation: none !important; } .type { transform: none; } .ic-steam, .ic-z { opacity: .8; } }
+
+/* ---------- Paneles / pastillas ---------- */
+.panel { position: absolute; top: 330px; height: 420px; width: 688px; padding: 56px; }
+.panel h3 { font: 700 38px/1.1 var(--head); margin-bottom: 22px; }
+.panel p { font: 400 26px/1.35 var(--body); }
+.pill { position: absolute; height: 64px; padding: 0 34px; border: 2px solid currentColor; border-radius: 999px; display: grid; place-items: center; font: 500 22px/1 var(--body); }
+
+/* ---------- 7 · Metón ---------- */
+.sun, .moon { position: absolute; width: 300px; height: 300px; border-radius: 50%; }
+.sun { background: var(--blue); }
+.moon { border: 4px solid var(--black); transform: translateX(0); transition: transform 2400ms var(--ease-in-out); }
+.synced .moon { transform: translateX(-340px); }
+.lbl-sep { transition: opacity 400ms var(--ease-out); }
+.synced .lbl-sep { opacity: 0; }
+.lbl-sync { opacity: 0; transition: opacity 500ms var(--ease-out); }
+.synced .lbl-sync { opacity: 1; transition-delay: 2300ms; }
+.big-num { font: 700 56px/1 var(--head); color: var(--blue); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* ---------- 8 · Logo ---------- */
+.ann { position: absolute; left: 760px; display: flex; gap: 28px; align-items: flex-start; width: 740px; }
+.ann.st.on.past { opacity: .35; }
+.ann .n { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font: 700 22px/1 var(--head); flex: none; }
+.ann h4 { font: 700 30px/1.1 var(--head); margin: 4px 0 8px; }
+.ann p { font: 400 22px/1.3 var(--body); color: var(--graphite); }
+.ov { position: absolute; left: 150px; top: 300px; width: 440px; height: 440px; pointer-events: none; overflow: visible; }
+.ov g { opacity: 0; transition: opacity 400ms var(--ease-out); }
+.ov g.on { opacity: 1; }
+.ov .ring { transform-origin: 186px 187px; transform: scale(.9); transition: transform 600ms var(--ease-out); }
+.ov g.on .ring { transform: none; }
+.ov .arrowpath { stroke-dasharray: 140; stroke-dashoffset: 140; transition: stroke-dashoffset 900ms var(--ease-out) 150ms; }
+.ov g.on .arrowpath { stroke-dashoffset: 0; }
+
+/* ---------- 9 · Identidad ---------- */
+.swatch { position: absolute; top: 330px; width: 170px; }
+.swatch .dot { width: 170px; height: 170px; }
+.swatch span { display: block; margin-top: 18px; font: 400 19px/1 var(--body); color: var(--graphite); }
+.type-sample { position: absolute; left: 1010px; display: flex; align-items: baseline; gap: 28px; }
+.type-sample b { font-size: 92px; line-height: 1; }
+.type-sample span { font: 400 22px/1 var(--body); color: var(--graphite); }
+
+/* ---------- 10-12 · Personas ---------- */
+.avatar { position: absolute; left: var(--m); top: 190px; width: 540px; height: 540px; }
+.avatar svg { width: 100%; height: 100%; display: block; }
+.p-text { position: absolute; left: 740px; width: 780px; }
+.p-tag { font: 500 15px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--blue); }
+.p-name { font: 700 76px/1 var(--head); letter-spacing: -.02em; }
+.p-age { font: 400 22px/1.3 var(--body); color: var(--graphite); }
+.p-k { font: 500 14px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--graphite); }
+.p-v { font: 400 28px/1.3 var(--body); }
+.p-q { font: 400 32px/1.25 var(--head); font-style: italic; letter-spacing: -.01em; }
+
+/* ---------- Avatares: animación ambiental (solo en la diapositiva visible) ---------- */
+.avatar svg * { transform-box: fill-box; }
+.av-bob, .av-read, .av-think { transform-box: view-box !important; transform-origin: 260px 330px !important; }
+.av-breath { transform-origin: 50% 100%; animation: av-breath 4.8s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes av-breath { to { transform: translateY(3px); } }
+.av-eyes { transform-origin: center; animation: av-blink 4.6s linear infinite; }
+.av-read .av-eyes { animation-duration: 5.3s; }
+.av-think .av-eyes { animation-duration: 6.1s; }
+@keyframes av-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.av-bob { transform-origin: 50% 100%; animation: av-bob 1.1s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes av-bob { to { transform: translateY(4px) rotate(-1deg); } }
+.av-waves path { opacity: 0; animation: av-wave 2.2s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.av-waves .w2 { animation-delay: .35s; }
+@keyframes av-wave { 0% { opacity: 0; } 25% { opacity: .9; } 70%, 100% { opacity: 0; } }
+.av-read { transform-origin: 50% 100%; animation: av-read 3.6s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes av-read { 0% { transform: rotate(-2deg); } 100% { transform: rotate(1.5deg) translateY(3px); } }
+.av-pencil { animation: av-write 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes av-write { 0% { transform: translate(-46px, 0); } 25% { transform: translate(-30px, -4px); } 50% { transform: translate(-16px, 0); } 75% { transform: translate(-4px, -4px); } 100% { transform: translate(8px, 0); } }
+.av-ink path { transform-origin: left center; animation: av-ink 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.av-ink .l2 { animation-delay: 1.8s; }
+@keyframes av-ink { 0% { transform: scaleX(0); opacity: 1; } 45% { transform: scaleX(1); opacity: 1; } 85% { opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.av-think { transform-origin: 50% 100%; animation: av-think 5.5s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes av-think { 0% { transform: rotate(0); } 100% { transform: rotate(3deg); } }
+.av-brows { animation: av-brows 5.5s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+@keyframes av-brows { 0%, 60%, 100% { transform: translateY(0); } 70%, 85% { transform: translateY(-5px); } }
+.av-dots circle { opacity: .15; animation: av-dot 1.6s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.av-dots .d2 { animation-delay: .2s; } .av-dots .d3 { animation-delay: .4s; }
+@keyframes av-dot { 0%, 100% { opacity: .15; } 30% { opacity: 1; } }
+.slide:not(.active) .avatar * { animation-play-state: paused; }
+.p-frame .avatar * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .avatar * { animation: none !important; } .av-waves path, .av-dots circle { opacity: .6; } }
+@media print { .avatar * { animation: none !important; } .av-waves path, .av-dots circle { opacity: .6; } }
+
+/* Metón (diapositiva del nombre) */
+.sky { transition: transform 2400ms cubic-bezier(0.77, 0, 0.175, 1); }
+.synced .sky-sun { transform: translate(120px, -10px); }
+.synced .sky-moon { transform: translate(-120px, -10px); }
+.d-sun { animation: m-drift-a 3.2s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+.d-moon { animation: m-drift-b 2.3s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes m-drift-a { from { transform: translate(-16px, 6px); } to { transform: translate(18px, -4px); } }
+@keyframes m-drift-b { from { transform: translate(20px, -6px); } to { transform: translate(-22px, 8px); } }
+.synced .drift { animation: none; }
+.m-glow { opacity: 0; transition: opacity 500ms cubic-bezier(0.23, 1, 0.32, 1); }
+.synced .m-glow { opacity: 1; transition-delay: 2300ms; }
+.m-head { transform-box: view-box !important; transform-origin: 260px 400px !important; animation: m-look 4.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes m-look { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.m-smile { opacity: 0; transition: opacity 300ms ease; }
+.synced .m-smile { opacity: 1; transition-delay: 2300ms; }
+.synced .m-mouth { opacity: 0; transition: opacity 300ms ease 2300ms; }
+.m-stylus { animation: m-write 1.6s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes m-write { 0% { transform: translate(-8px, 0); } 30% { transform: translate(0, -5px); } 60% { transform: translate(8px, 0); } 100% { transform: translate(14px, -4px); } }
+.m-ink path { transform-origin: left center; animation: av-ink 4.8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.m-ink .l2 { animation-delay: 1.6s; } .m-ink .l3 { animation-delay: 3.2s; }
+.p-frame .sky, .noanim .sky { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .sky { transition: none !important; } }
+
+/* ---------- 13 · Gama interactiva ---------- */
+.day { position: absolute; left: 266px; width: 1067px; top: 252px; height: 2px; background: #2E2E31; }
+.day i { position: absolute; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #4a4a4e; }
+.day .marker { position: absolute; top: -11px; left: -12px; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); opacity: 0; transform: translateX(0); transition: transform 600ms var(--ease-in-out), opacity 300ms var(--ease-out); }
+.bottle { position: absolute; top: 290px; width: 533px; text-align: center; }
+.bwrap { transition: opacity 400ms var(--ease-out); cursor: pointer; }
+.bwrap.dim { opacity: .28; }
+.bottle img { height: 430px; display: block; margin: 0 auto; position: relative; z-index: 1; transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .bwrap:hover img { transform: translateY(-4px); } }
+.bottle .floor { width: 210px; height: 26px; margin: -14px auto 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.16), rgba(255,255,255,0)); }
+.bottle h3 { font: 700 30px/1 var(--head); margin-top: 22px; }
+.bottle span { display: block; margin-top: 12px; font: 500 15px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; color: #A4A4A8; transition: color 300ms ease; }
+.bottle span.hot { color: #7f9bff; }
+.pop { position: absolute; top: 330px; width: 380px; background: #1B1B1D; border: 1px solid #2E2E31; padding: 34px 34px 30px; z-index: 5; opacity: 0; transform: scale(.96); pointer-events: none; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.pop.open { opacity: 1; transform: none; pointer-events: auto; }
+.pop .dot { width: 22px; height: 22px; margin-bottom: 18px; }
+.pop h4 { font: 700 30px/1.1 var(--head); margin-bottom: 16px; }
+.pop p { font: 400 23px/1.45 var(--body); color: #E4E4E6; }
+.pop small { display: block; margin-top: 18px; font: 400 17px/1.3 var(--body); color: #9A9A9E; }
+
+/* ---------- 14 · Por dentro ---------- */
+.card { position: absolute; top: 300px; width: 448px; height: 440px; background: var(--mist); padding: 48px 44px; }
+.card .dot { width: 40px; height: 40px; margin-bottom: 30px; }
+.card h3 { font: 700 32px/1 var(--head); margin-bottom: 22px; }
+.card p { font: 400 24px/1.4 var(--body); }
+.card small { position: absolute; left: 44px; bottom: 40px; font: 400 18px/1 var(--body); color: var(--graphite); }
+.foot { position: absolute; left: var(--m); bottom: 52px; font: 400 16px/1 var(--body); color: var(--graphite); }
+
+/* ---------- 15 · Fabricación ---------- */
+.step { position: absolute; top: 300px; width: 380px; text-align: center; }
+.step .dot { width: 300px; height: 300px; margin: 0 auto; display: grid; place-items: center; color: #fff; font: 700 96px/1 var(--head); }
+.step h3 { font: 700 28px/1.1 var(--head); margin-top: 30px; }
+.step p { font: 400 20px/1.3 var(--body); color: var(--graphite); margin-top: 10px; }
+.arrow { position: absolute; top: 449px; height: 2px; background: #B3B3B7; }
+.arrow::after { content: ""; position: absolute; right: -2px; top: -7px; border: 8px solid transparent; border-left: 12px solid #B3B3B7; border-right: 0; }
+
+/* Procesos animados (15) */
+.step .dot.proc { overflow: hidden; display: block; }
+.proc svg { width: 100%; height: 100%; display: block; }
+.proc svg * { transform-box: fill-box; }
+.pr-drops circle { opacity: 0; animation: pr-drop 3.6s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+.pr-drops .d2 { animation-delay: .25s; } .pr-drops .d3 { animation-delay: .5s; }
+@keyframes pr-drop { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: 1; } 40% { opacity: 1; transform: translateY(100px); } 48%, 100% { opacity: 0; transform: translateY(100px); } }
+.pr-half { animation: pr-close 3.6s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+@keyframes pr-close { 0%, 42% { transform: translateX(22px); } 58%, 88% { transform: translateX(0); } 100% { transform: translateX(22px); } }
+.pr-belt { animation: pr-belt 1s linear infinite; }
+@keyframes pr-belt { from { transform: translateX(0); } to { transform: translateX(55px); } }
+.pr-press { animation: pr-press 1s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+@keyframes pr-press { 0%, 25% { transform: translateY(0); } 50% { transform: translateY(32px); } 75%, 100% { transform: translateY(0); } }
+.pr-led { animation: pr-led 1s linear infinite; }
+@keyframes pr-led { 0%, 40%, 60%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.pr-bottle { animation: pr-bottle 3.4s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+@keyframes pr-bottle { 0% { opacity: 0; transform: translateY(-80px); } 12% { opacity: 1; transform: translateY(-80px); } 45%, 88% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(0); } }
+.pr-check { transform-origin: center; opacity: 0; animation: pr-check 3.4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+@keyframes pr-check { 0%, 50% { opacity: 0; transform: scale(.9); } 58%, 86% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+.slide:not(.active) .proc * { animation-play-state: paused; }
+.p-frame .proc * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .proc * { animation: none !important; } .pr-check { opacity: 1; } }
+@media print { .proc * { animation: none !important; } .pr-check { opacity: 1; } }
+
+/* ---------- 16 · Próximos pasos ---------- */
+.tl-line { position: absolute; left: 120px; right: 120px; top: 450px; height: 2px; background: #4a4a4e; }
+.tl { position: absolute; top: 436px; width: 420px; }
+.tl .dot { width: 30px; height: 30px; background: #fff; }
+.tl h3 { font: 700 32px/1 var(--head); margin-top: 34px; }
+.tl p { font: 400 22px/1.3 var(--body); color: #A4A4A8; margin-top: 12px; }
+
+/* Línea de tiempo animada (16) */
+.tl-progress { position: absolute; left: 120px; width: 1360px; top: 450px; height: 2px; background: var(--blue); transform-origin: left center; transform: scaleX(0); transition: transform 900ms cubic-bezier(0.77, 0, 0.175, 1); z-index: 1; }
+.tl { z-index: 2; }
+.tl .dot { position: relative; }
+.tl .pulse { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #FFFFFF; opacity: 0; animation: tl-pulse 2.2s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+@keyframes tl-pulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.4); opacity: 0; } }
+.tl-ico { position: absolute; top: -176px; width: 150px; height: 130px; }
+.tl-ico svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tl-ico svg * { transform-box: fill-box; }
+.tb { animation: tl-bottle 3s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+.tb2 { animation-delay: .25s; } .tb3 { animation-delay: .5s; }
+@keyframes tl-bottle { 0%, 40%, 100% { transform: translateY(0); } 16% { transform: translateY(-10px); } }
+.bub circle { opacity: 0; animation: tl-bub 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.bub .b2 { animation-delay: .8s; } .bub .b3 { animation-delay: 1.6s; }
+@keyframes tl-bub { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 80% { opacity: .8; transform: translateY(-46px); } 100% { opacity: 0; transform: translateY(-54px); } }
+.cal-m { font: 700 30px/1 var(--head); text-anchor: middle; fill: #0F0F0F; }
+.cal-m.mar { fill: #2E5CFF; }
+.cal-y { font: 500 13px/1 var(--body); text-anchor: middle; fill: #6F6F74; letter-spacing: .08em; }
+.cal-strip { animation: tl-cal 7s infinite; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+@keyframes tl-cal {
+  0%, 10% { transform: translateY(256px); opacity: 1; }
+  16%, 26% { transform: translateY(192px); }
+  32%, 42% { transform: translateY(128px); }
+  48%, 58% { transform: translateY(64px); }
+  64%, 92% { transform: translateY(0); opacity: 1; }
+  97% { transform: translateY(0); opacity: 0; }
+  98% { transform: translateY(256px); opacity: 0; }
+  100% { transform: translateY(256px); opacity: 1; }
+}
+.slide:not(.active) .tl-ico *, .slide:not(.active) .pulse { animation-play-state: paused; }
+.p-frame .tl-ico *, .p-frame .pulse { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tl-ico *, .pulse { animation: none !important; } .tl-progress { transition: none !important; } }
+@media print { .tl-ico *, .pulse { animation: none !important; } .tl-progress { transform: scaleX(1) !important; } }
+
+/* ---------- Vista de presentador ---------- */
+body.presenter { background: #111; color: #eee; }
+body.presenter #viewport, body.presenter #help { display: none; }
+#presenter { display: none; }
+body.presenter #presenter { display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: auto 1fr; gap: 20px 24px; height: 100vh; padding: 22px 26px; }
+#p-bar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; font: 500 18px/1 var(--body); color: #bbb; }
+#p-timer { font: 700 40px/1 var(--head); color: #fff; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+#p-bar small { color: #777; font-size: 14px; }
+.p-frame { position: relative; background: #000; overflow: hidden; border: 1px solid #333; }
+.p-frame .stage { position: absolute; left: 0; top: 0; transform-origin: top left; }
+.p-frame .slide, .p-frame .in, .p-frame .st, .p-frame .moon, .p-frame * { transition: none !important; }
+.p-frame .slide.active .in { opacity: 1; transform: none; }
+#p-left { display: grid; grid-template-rows: auto 1fr; gap: 14px; min-height: 0; }
+#p-right { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; min-height: 0; }
+.p-cap { font: 500 13px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: #888; }
+#p-notes { overflow: auto; font: 400 23px/1.5 var(--body); color: #eee; padding-right: 8px; }
+#p-step { color: #7f9bff; }
+
+/* ---------- Movimiento reducido: menos y más suave, no cero ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .in, .st, .cup { transform: none !important; }
+  .in { transition: opacity 300ms ease !important; transition-delay: 0ms !important; }
+  .st { transition: opacity 250ms ease !important; }
+  .in.draw, .st.draw { transform: none !important; }
+  .moon { transition: none !important; }
+  .synced .lbl-sync { transition-delay: 0ms; }
+  .day .marker { transition: opacity 200ms ease !important; }
+  .ov .ring, .ov .arrowpath { transition: none !important; transform: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* ---------- Impresión (plan B: Cmd/Ctrl + P → Guardar como PDF) ---------- */
+@page { size: 1600px 900px; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; transition: none !important; }
+  #viewport { position: static; display: block; }
+  #viewport .stage { position: relative; left: 0; top: 0; margin: 0; transform: none !important; width: 1600px; height: auto; overflow: visible; }
+  .slide { position: relative; width: 1600px; height: 900px; opacity: 1 !important; visibility: visible !important; page-break-after: always; break-after: page; overflow: hidden; }
+  .in, .in.draw, .st, .st.draw { opacity: 1 !important; transform: none !important; }
+  .ann.st.on.past { opacity: 1 !important; }
+  .bwrap.dim { opacity: 1 !important; }
+  .pop, .cafe-ctl, #counter, #notes-panel, #help, #presenter, #blackout { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Avatares: ilustraciones vectoriales con la paleta de la marca. No representan a personas reales. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="clipAv"><circle cx="260" cy="260" r="260"/></clipPath>
+    <symbol id="cup" viewBox="0 0 48 48">
+      <path d="M9 16h24v13a11 11 0 0 1-11 11h-2A11 11 0 0 1 9 29z" fill="#F2F2F3"/>
+      <path d="M33 19h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#F2F2F3" stroke-width="3"/>
+      <path d="M17 6v5M23 4v7M29 6v5" stroke="#2E5CFF" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div class="stage" id="stage" data-theme="none">
+
+<!-- 1 · Portada -->
+<section class="slide blue" data-theme="none">
+  <div class="cover-logo">
+    <img class="sym in grow" style="--i:0" src="assets/sym_white.png" alt="Símbolo de Meton">
+    <img class="word in left" style="--i:3" src="assets/word_white.png" alt="meton · rendimiento cognitivo">
+  </div>
+  <div class="cover-foot in fade" style="--i:7; left: var(--m)">Jorge Martínez · Jorge Iñigo</div>
+  <div class="cover-foot in fade" style="--i:7; right: var(--m)">Presentación de la idea</div>
+  <aside class="notes" data-who="[PENDIENTE]">Buenos días. Somos Jorge Martínez y Jorge Iñigo y os vamos a presentar Meton, el proyecto final que estamos construyendo en el Grado. Lo planteamos como una startup de verdad: la idea es presentarla aquí y, después, lanzarla. En unos doce minutos os contamos qué problema hemos visto, para quién queremos resolverlo, qué proponemos, de dónde sale la marca y cómo la vamos a poner en marcha. Pero antes, una pregunta.</aside>
+</section>
+
+<!-- 2 · Gancho: contador de cafés en directo -->
+<section class="slide dark" data-theme="dark" data-hook="cafe">
+  <div class="label in fade" style="--i:0">Antes de empezar</div>
+  <div class="statement in" style="--i:1; top: 200px">¿Cuántos cafés llevas hoy?</div>
+  <div class="cups"></div>
+  <div class="cafe-line">Esta clase lleva <b class="cafe-n">0</b> <span class="cafe-w">cafés</span> hoy</div>
+  <div class="cafe-ctl in fade" style="--i:4" data-click>
+    <button type="button" data-cafe="-1" aria-label="Quitar un café">−</button>
+    <button type="button" data-cafe="1" aria-label="Añadir un café">+</button>
+    <span>Teclas + y −, o escribe el número</span>
+  </div>
+  <aside class="notes" data-who="[PENDIENTE]">INTERACTIVO: pulsad + por cada mano levantada (o escribid el número con el teclado; − para corregir). Este número vuelve a salir en la diapositiva siguiente. Levantad la mano: ¿quién lleva ya un café hoy? ¿Y más de uno? [Contad.] ¿Y quién ha dormido mal alguna noche esta semana? ¿A quién le ha pasado leer la misma página tres veces sin enterarse de nada? Esto nos pasa a todos los que pasamos el día con la cabeza: estudiantes, profesores, cualquiera que trabaje delante de una pantalla. Y fijaos en qué es lo primero que hacemos cuando nos pasa: ir a por otro café. De eso va Meton.</aside>
+</section>
+
+<!-- 3 · El problema (3 pasos) -->
+<section class="slide light" data-theme="light" data-steps="3">
+  <div class="label in fade" style="--i:0">01 · El problema</div>
+  <div class="title in" style="--i:1">Al cuerpo lo entrenamos.<br>Al cerebro le damos café</div>
+  <div class="col" style="left: var(--m)">
+    <h3 class="st" data-step="1">Cuerpo</h3>
+    <div class="row st" data-step="1" style="--j:1"><span class="ico" style="background: var(--black)"><svg viewBox="0 0 48 48" role="img" aria-label="Entrenamiento"><g class="ic-lift" fill="#FFFFFF"><rect x="13" y="23" width="22" height="3" rx="1.5"/><rect x="8" y="17" width="6" height="15" rx="2"/><rect x="34" y="17" width="6" height="15" rx="2"/></g></svg></span>Entrenamiento</div>
+    <div class="row st" data-step="1" style="--j:2"><span class="ico" style="background: var(--black)"><svg viewBox="0 0 48 48" role="img" aria-label="Nutrición"><path d="M24 17 C18 13 10 16 11 25 C12 33 18 38 24 36 C30 38 36 33 37 25 C38 16 30 13 24 17 Z" fill="#FFFFFF"/><path class="ic-leaf" d="M24 16 Q25 9 32 8 Q31 15 24 16 Z" fill="#FFFFFF"/></svg></span>Nutrición</div>
+    <div class="row st" data-step="1" style="--j:3"><span class="ico" style="background: var(--black)"><svg viewBox="0 0 48 48" role="img" aria-label="Descanso"><path d="M27 13 A12 12 0 1 0 37 30 A10 10 0 1 1 27 13 Z" fill="#FFFFFF"/><text class="ic-z z1" x="31" y="19">z</text><text class="ic-z z2" x="36" y="13">z</text></svg></span>Descanso</div>
+    <div class="row st" data-step="1" style="--j:4"><span class="ico" style="background: var(--black)"><svg viewBox="0 0 48 48" role="img" aria-label="Suplementación"><g class="ic-rock"><path d="M24 19 H18 A5.5 5.5 0 0 0 18 30 H24 Z" fill="#FFFFFF"/><path d="M24 20 H30 A4.5 4.5 0 0 1 30 29 H24" fill="none" stroke="#FFFFFF" stroke-width="2"/></g></svg></span>Suplementación</div>
+  </div>
+  <div class="col" style="left: 840px">
+    <h3 class="st" data-step="2" style="color: var(--blue)">Cerebro</h3>
+    <div class="row st" data-step="2" style="--j:1"><span class="ico" style="background: var(--blue)"><svg viewBox="0 0 48 48" role="img" aria-label="Café"><path d="M13 22 H31 V30 A8 8 0 0 1 23 38 H21 A8 8 0 0 1 13 30 Z" fill="#FFFFFF"/><path d="M31 24 H33 A4 4 0 0 1 33 32 H31" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><g fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path class="ic-steam s1" d="M18 18 Q16 15 18 12"/><path class="ic-steam s2" d="M22 18 Q20 15 22 12"/><path class="ic-steam s3" d="M26 18 Q24 15 26 12"/></g></svg></span>Café <span class="cafe-ref"></span></div>
+    <div class="row st fade" data-step="3" style="color: #B3B3B7"><span class="ico dash"></span>—</div>
+    <div class="row st fade" data-step="3" style="--j:1; color: #B3B3B7"><span class="ico dash"></span>—</div>
+    <div class="row st fade" data-step="3" style="--j:2; color: #B3B3B7"><span class="ico dash"></span>—</div>
+  </div>
+  <aside class="notes" data-who="[PENDIENTE]">3 PULSACIONES: cuerpo, cerebro, huecos vacíos. Durante décadas hemos aprendido a cuidar el cuerpo. Si vas al gimnasio tres días por semana, entrenas con un plan, miras lo que comes, respetas el descanso y muchos toman algún suplemento. Todo eso para rendir una hora al día. [Pulsar] Pero la herramienta con la que trabajamos ocho, diez o doce horas no son las piernas: es la cabeza. Y para ella, ¿qué tenemos? Café; lo acabamos de ver en esta sala. [Pulsar] Y nada más. Un parche, no una rutina. [Nota: no atribuir efectos concretos a la cafeína. Si preguntan: no estamos en contra del café, sino de que sea la única respuesta.]</aside>
+</section>
+
+<!-- 4 · El hueco -->
+<section class="slide light" data-theme="light">
+  <div class="label in fade" style="--i:0">01 · El problema</div>
+  <div class="title in" style="--i:1">La suplementación se pensó para el gimnasio.<br>Nosotros la pensamos para el escritorio</div>
+  <div class="panel in" style="--i:3; left: var(--m); background: var(--mist)">
+    <h3 class="muted">Para el gimnasio</h3>
+    <p class="muted">Fuerza · Volumen · Recuperación</p>
+    <svg class="pnl-art" viewBox="0 0 260 150" role="img" aria-label="Barra de pesas">
+      <ellipse class="gym-shadow" cx="130" cy="138" rx="96" ry="6" fill="#DBDBDB"/>
+      <g class="gym-bar" fill="#3B3B3D">
+        <rect x="30" y="68" width="200" height="8" rx="4"/>
+        <rect x="40" y="40" width="18" height="64" rx="4"/><rect x="60" y="50" width="12" height="44" rx="3"/>
+        <rect x="202" y="40" width="18" height="64" rx="4"/><rect x="188" y="50" width="12" height="44" rx="3"/>
+      </g>
+    </svg>
+  </div>
+  <div class="panel in" style="--i:5; left: 816px; background: var(--blue); color: #fff">
+    <h3>Para el escritorio</h3>
+    <p>Concentración · Jornadas largas · Descanso</p>
+    <svg class="pnl-art" viewBox="0 0 260 150" role="img" aria-label="Portátil con texto escribiéndose">
+      <rect x="40" y="10" width="180" height="112" rx="8" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+      <path d="M18 128 H242 L232 142 H28 Z" fill="#FFFFFF"/>
+      <g fill="#FFFFFF">
+        <rect class="type t1" x="60" y="32" width="110" height="7" rx="3.5"/>
+        <rect class="type t2" x="60" y="50" width="140" height="7" rx="3.5"/>
+        <rect class="type t3" x="60" y="68" width="88" height="7" rx="3.5"/>
+        <rect class="type t4" x="60" y="86" width="120" height="7" rx="3.5"/>
+      </g>
+      <rect class="caret" x="186" y="84" width="3" height="12" fill="#FFFFFF"/>
+    </svg>
+    <img class="abs" src="assets/sym_white.png" alt="" style="right: 48px; bottom: 48px; width: 104px; height: 104px">
+  </div>
+  <aside class="notes" data-who="[PENDIENTE]">Ese es el hueco que vemos. La suplementación que conocemos casi toda habla el idioma del gimnasio: fuerza, volumen, recuperación muscular. Estética de pesas, envases enormes. Pero hay muchísima gente cuyo día no pasa por una barra, sino por una mesa: estudiar, programar, decidir, concentrarse durante horas. Existen marcas que ya trabajan la salud cognitiva, no somos los únicos. Lo que queremos es hacerlo con el mismo método y el mismo cuidado con el que el fitness trató al cuerpo, y hablándole a quien vive de su cabeza.</aside>
+</section>
+
+<!-- 5 · Atleta cognitivo -->
+<section class="slide dark" data-theme="dark">
+  <div class="label in fade" style="--i:0">02 · Para quién</div>
+  <div class="statement in" style="--i:1; top: 240px">Si vives de tu cabeza, eres un atleta cognitivo</div>
+  <p class="abs muted in" style="--i:4; left: var(--m); top: 640px; width: 1000px; font: 400 30px/1.35 var(--body)">Y un atleta no improvisa: entrena, se nutre y descansa con método.</p>
+  <aside class="notes" data-who="[PENDIENTE]">¿Y a quién le pasa esto? Aquí aparece el concepto central de la marca, el atleta cognitivo. Si te pasas el día resolviendo problemas, estudiando, tomando decisiones o creando, tu herramienta de trabajo es el cerebro. Eres un atleta, pero de la mente. Y un deportista de verdad no improvisa: planifica el entrenamiento, la comida, el descanso. Nuestro manifiesto acaba con una idea muy simple: trata a tu cerebro con el mismo método. Y como ese atleta no es igual en todos los casos, vamos a ponerle cara.</aside>
+</section>
+
+<!-- 6 · Lucas (2 pasos) -->
+<section class="slide light" data-theme="light" data-steps="2">
+  <div class="label in fade" style="--i:0">02 · Para quién</div>
+  <div class="avatar in grow" style="--i:1">
+    <svg viewBox="0 0 520 520" role="img" aria-label="Ilustración de Lucas, perfil de cliente">
+      <g clip-path="url(#clipAv)">
+        <rect width="520" height="520" fill="#2E5CFF"/>
+        <g class="av-breath"><path d="M96 520 C96 420 158 362 260 362 C362 362 424 420 424 520 Z" fill="#0F0F0F"/>
+          <path d="M206 364 L260 410 L314 364 Z" fill="#3B3B3D"/>
+          <rect x="230" y="290" width="60" height="78" fill="#F2F2F3"/>
+        </g>
+        <g class="av-waves" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round">
+          <path class="w1" d="M380 218 Q394 237 380 256"/><path class="w2" d="M400 204 Q420 237 400 270"/>
+          <path class="w1" d="M140 218 Q126 237 140 256"/><path class="w2" d="M120 204 Q100 237 120 270"/>
+        </g>
+        <g class="av-head av-bob">
+          <ellipse cx="260" cy="228" rx="80" ry="94" fill="#F2F2F3"/>
+          <path d="M180 214 C178 148 214 124 262 124 C312 124 344 150 342 214 L342 196 L300 166 L222 178 L180 214 Z" fill="#0F0F0F"/>
+          <path d="M170 236 C166 150 206 112 260 112 C314 112 354 150 350 236" fill="none" stroke="#0F0F0F" stroke-width="16"/>
+          <rect x="156" y="206" width="34" height="62" rx="8" fill="#0F0F0F"/>
+          <rect x="330" y="206" width="34" height="62" rx="8" fill="#0F0F0F"/>
+          <rect x="216" y="208" width="30" height="7" rx="3.5" fill="#0F0F0F"/>
+          <rect x="274" y="208" width="30" height="7" rx="3.5" fill="#0F0F0F"/>
+          <g class="av-eyes"><circle cx="232" cy="238" r="6.5" fill="#0F0F0F"/><circle cx="288" cy="238" r="6.5" fill="#0F0F0F"/></g>
+          <path d="M262 248 L255 270 H266" fill="none" stroke="#B3B3B7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M242 288 Q260 300 278 288" fill="none" stroke="#0F0F0F" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+        <rect x="140" y="420" width="240" height="150" rx="10" fill="#DBDBDB"/>
+        <image href="assets/sym_black.png" x="240" y="462" width="40" height="40"/>
+      </g>
+    </svg>
+  </div>
+  <div class="p-text" style="top: 214px">
+    <div class="p-tag in" style="--i:3">Rendimiento</div>
+    <div class="p-name in" style="--i:4; margin-top: 18px">Lucas</div>
+    <div class="p-age in" style="--i:5; margin-top: 16px">26-38 años · software, consultoría, emprendimiento</div>
+    <div class="p-k st" data-step="1" style="margin-top: 52px">Su día</div>
+    <div class="p-v st" data-step="1" style="--j:1; margin-top: 12px">Bloques largos de trabajo que se le dispersan a media tarde.</div>
+    <div class="p-k st" data-step="2" style="margin-top: 40px">Su duda</div>
+    <div class="p-q st" data-step="2" style="--j:1; margin-top: 12px">«¿Esto tiene base científica o es otra moda de internet?»</div>
+  </div>
+  <aside class="notes" data-who="[PENDIENTE]">2 PULSACIONES: su día y su duda. Os presentamos a tres personas. No son clientes reales: son los perfiles de partida que hemos definido y que tendremos que validar hablando con gente de verdad. El primero es Lucas, de 26 a 38 años: desarrollador, consultor o emprendedor. Trabaja en remoto o en híbrido, hace deporte y ya entiende eso de nutrirse para rendir, pero solo lo aplica al cuerpo. [Pulsar] Su problema es encadenar bloques largos de trabajo profundo sin dispersarse, y notar que a última hora va más lento. [Pulsar] Y su duda es la que tendría cualquiera de vosotros: ¿esto tiene base o es otra moda de internet? Por eso nuestro tono es clínico y solo decimos lo que se puede sostener.</aside>
+</section>
+
+<!-- 7 · Elena (2 pasos) -->
+<section class="slide light" data-theme="light" data-steps="2">
+  <div class="label in fade" style="--i:0">02 · Para quién</div>
+  <div class="avatar in grow" style="--i:1">
+    <svg viewBox="0 0 520 520" role="img" aria-label="Ilustración de Elena, perfil de cliente">
+      <g clip-path="url(#clipAv)">
+        <rect width="520" height="520" fill="#0F0F0F"/>
+        <g class="av-read">
+          <path d="M168 236 C164 150 206 118 260 118 C314 118 356 150 352 236 L358 348 L162 348 Z" fill="#3B3B3D"/>
+          <circle cx="260" cy="100" r="38" fill="#3B3B3D"/>
+        </g>
+        <g class="av-breath">
+          <path d="M96 520 C96 420 158 362 260 362 C362 362 424 420 424 520 Z" fill="#2E5CFF"/>
+          <rect x="230" y="290" width="60" height="78" fill="#F2F2F3"/>
+        </g>
+        <g class="av-head av-read">
+          <ellipse cx="260" cy="230" rx="78" ry="92" fill="#F2F2F3"/>
+          <path d="M180 216 C184 150 222 128 260 128 C302 128 338 152 340 218 C312 190 272 176 236 180 C214 183 196 196 182 214 Z" fill="#3B3B3D"/>
+          <rect x="210" y="198" width="34" height="6" rx="3" fill="#3B3B3D"/>
+          <rect x="276" y="198" width="34" height="6" rx="3" fill="#3B3B3D"/>
+          <g class="av-eyes"><circle cx="228" cy="240" r="6.5" fill="#0F0F0F"/><circle cx="292" cy="240" r="6.5" fill="#0F0F0F"/></g>
+          <path d="M262 258 L255 278 H266" fill="none" stroke="#B3B3B7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M246 296 Q260 305 274 296" fill="none" stroke="#0F0F0F" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="228" cy="238" r="24" fill="none" stroke="#2E5CFF" stroke-width="6"/>
+          <circle cx="292" cy="238" r="24" fill="none" stroke="#2E5CFF" stroke-width="6"/>
+          <path d="M252 238 H268" stroke="#2E5CFF" stroke-width="6"/>
+        </g>
+        <rect x="150" y="444" width="220" height="34" fill="#DBDBDB"/>
+        <rect x="166" y="410" width="188" height="34" fill="#FFFFFF"/>
+        <rect x="318" y="410" width="12" height="34" fill="#2E5CFF"/>
+        <rect x="140" y="478" width="240" height="60" fill="#3B3B3D"/>
+        <g class="av-ink" stroke="#B3B3B7" stroke-width="3" stroke-linecap="round">
+          <path class="l1" d="M182 420 H238"/><path class="l2" d="M182 432 H226"/>
+        </g>
+        <g class="av-pencil">
+          <path d="M236 428 L318 346 L334 362 L252 444 Z" fill="#0F0F0F"/>
+          <path d="M236 428 L252 444 L228 452 Z" fill="#DBDBDB"/>
+          <path d="M230 446 L228 452 L234 450 Z" fill="#0F0F0F"/>
+          <path d="M318 346 L326 338 L342 354 L334 362 Z" fill="#B3B3B7"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="p-text" style="top: 214px">
+    <div class="p-tag in" style="--i:3">Resistencia y memoria</div>
+    <div class="p-name in" style="--i:4; margin-top: 18px">Elena</div>
+    <div class="p-age in" style="--i:5; margin-top: 16px">22-32 años · opositora o doctoranda</div>
+    <div class="p-k st" data-step="1" style="margin-top: 52px">Su día</div>
+    <div class="p-v st" data-step="1" style="--j:1; margin-top: 12px">De 7 a 10 horas de estudio y la sensación de «disco duro lleno».</div>
+    <div class="p-k st" data-step="2" style="margin-top: 40px">Su duda</div>
+    <div class="p-q st" data-step="2" style="--j:1; margin-top: 12px">«No quiero nada que me ponga nerviosa o me altere el sueño.»</div>
+  </div>
+  <aside class="notes" data-who="[PENDIENTE]">2 PULSACIONES: su día y su duda. Elena es la que más se parece a muchos de los que estáis aquí. Tiene entre 22 y 32 años y prepara una oposición exigente o un doctorado. [Pulsar] Pasa de siete a diez horas sentada estudiando, con la presión de una fecha que lo decide todo, y llega un punto en que siente que ya no le cabe nada más. Su presupuesto es ajustado, pero invertiría en algo que la ayude con su objetivo. [Pulsar] Y su objeción es muy clara: no quiere nada que la ponga nerviosa, le quite el sueño o le cree dependencia. Eso pesa mucho en cómo planteamos la gama.</aside>
+</section>
+
+<!-- 8 · Javier (2 pasos) -->
+<section class="slide light" data-theme="light" data-steps="2">
+  <div class="label in fade" style="--i:0">02 · Para quién</div>
+  <div class="avatar in grow" style="--i:1">
+    <svg viewBox="0 0 520 520" role="img" aria-label="Ilustración de Javier, perfil de cliente">
+      <g clip-path="url(#clipAv)">
+        <rect width="520" height="520" fill="#3B3B3D"/>
+        <g class="av-breath"><path d="M96 520 C96 420 158 362 260 362 C362 362 424 420 424 520 Z" fill="#0F0F0F"/>
+          <path d="M222 362 L260 440 L298 362 Z" fill="#FFFFFF"/>
+          <path d="M222 362 L246 392 L230 404 Z M298 362 L274 392 L290 404 Z" fill="#DBDBDB"/>
+          <rect x="330" y="430" width="34" height="10" fill="#2E5CFF"/>
+          <rect x="230" y="290" width="60" height="76" fill="#F2F2F3"/>
+        </g>
+        <g class="av-head av-think">
+          <circle cx="181" cy="236" r="15" fill="#F2F2F3"/>
+          <circle cx="339" cy="236" r="15" fill="#F2F2F3"/>
+          <ellipse cx="260" cy="228" rx="80" ry="94" fill="#F2F2F3"/>
+          <path d="M182 210 C182 152 216 130 260 130 C306 130 338 152 338 210 C322 182 292 168 258 170 C228 172 200 184 182 210 Z" fill="#A9A9AD"/>
+          <path d="M184 238 C186 302 222 322 260 322 C298 322 334 302 336 238 C322 282 294 296 260 296 C226 296 198 282 184 238 Z" fill="#A9A9AD"/>
+          <g class="av-brows"><rect x="215" y="209" width="32" height="8" rx="4" fill="#8A8A8E"/><rect x="273" y="209" width="32" height="8" rx="4" fill="#8A8A8E"/></g>
+          <g class="av-eyes"><circle cx="232" cy="238" r="6.5" fill="#0F0F0F"/><circle cx="288" cy="238" r="6.5" fill="#0F0F0F"/></g>
+          <path d="M262 246 L255 266 H266" fill="none" stroke="#B3B3B7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M234 278 Q260 266 286 278 Q260 284 234 278 Z" fill="#A9A9AD"/>
+          <path d="M246 286 Q260 293 274 286" fill="none" stroke="#3B3B3D" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g class="av-dots" fill="#FFFFFF">
+          <circle class="d1" cx="370" cy="120" r="9"/><circle class="d2" cx="398" cy="120" r="9"/><circle class="d3" cx="426" cy="120" r="9"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="p-text" style="top: 214px">
+    <div class="p-tag in" style="--i:3">Cuidado y longevidad</div>
+    <div class="p-name in" style="--i:4; margin-top: 18px">Javier</div>
+    <div class="p-age in" style="--i:5; margin-top: 16px">38-52 años · directivo o profesional senior</div>
+    <div class="p-k st" data-step="1" style="margin-top: 52px">Su día</div>
+    <div class="p-v st" data-step="1" style="--j:1; margin-top: 12px">Decisiones importantes todo el día y poca capacidad de desconectar.</div>
+    <div class="p-k st" data-step="2" style="margin-top: 40px">Su duda</div>
+    <div class="p-q st" data-step="2" style="--j:1; margin-top: 12px">«Ya tomo vitaminas de farmacia. ¿Qué me aporta esto?»</div>
+  </div>
+  <aside class="notes" data-who="[PENDIENTE]">2 PULSACIONES: su día y su duda. Y Javier, de 38 a 52 años: directivo, médico, abogado, un profesional consolidado. Se cuida: come bien, hace deporte por salud y lee sobre hábitos y longevidad. No busca chutes de energía; busca mantenerse lúcido y sereno muchos años. [Pulsar] Su día está lleno de decisiones importantes y le cuesta desconectar al llegar a casa. [Pulsar] Su pregunta es: yo ya tomo un multivitamínico de farmacia, ¿qué me aportáis vosotros? Ahí entra la especialización: productos pensados para un momento concreto del día, no un todo en uno genérico.</aside>
+</section>
+
+<!-- 9 · La idea -->
+<section class="slide blue" data-theme="blue">
+  <div class="label in fade" style="--i:0">03 · La solución</div>
+  <div class="statement md in" style="--i:1; top: 200px">Una marca de suplementación especializada en el rendimiento y el cuidado del cerebro</div>
+  <div class="pill in" style="--i:5; left: var(--m); top: 660px">Rendimiento</div>
+  <div class="pill in" style="--i:6; left: 336px; top: 660px">Cuidado</div>
+  <img class="abs in grow" style="--i:7; right: var(--m); bottom: 96px; width: 230px; height: 230px" src="assets/sym_white.png" alt="Símbolo de Meton">
+  <aside class="notes" data-who="[PENDIENTE]">Tres personas distintas con algo en común: viven de su cabeza. Para ellas es Meton. Esta es la idea en una frase: Meton es una marca de suplementación especializada en el rendimiento y el cuidado del cerebro. Tiene dos vertientes. Rendimiento: para los días de concentración, de estudio, de trabajo intenso. Y cuidado: pensar en la cabeza a largo plazo, igual que cuidamos el corazón o la espalda. No es una bebida energética ni una pastilla mágica: es una rutina, como la que ya tenemos para el cuerpo.</aside>
+</section>
+
+<!-- 10 · La gama: recorrido por el día (4 pasos) + clic en cada bote -->
+<section class="slide dark" data-theme="dark" data-steps="4" data-hook="gama">
+  <div class="label in fade" style="--i:0">03 · La solución</div>
+  <div class="title in" style="--i:1">Tres botes. Tres momentos del día</div>
+  <div class="day in draw" style="--i:2">
+    <i style="left: -6px"></i><i style="left: 527px"></i><i style="left: 1061px"></i>
+    <div class="marker"></div>
+  </div>
+  <div class="bottle in rise" style="--i:3; left: 0"><div class="bwrap" data-click data-b="0">
+    <img src="assets/bote_foco.png" alt="Bote de Meton Foco"><div class="floor"></div>
+    <h3>Foco</h3><span>Mañana</span></div></div>
+  <div class="bottle in rise" style="--i:6; left: 533px"><div class="bwrap" data-click data-b="1">
+    <img src="assets/bote_memoria.png" alt="Bote de Meton Salud cerebral"><div class="floor"></div>
+    <h3>Salud cerebral</h3><span>Cada día</span></div></div>
+  <div class="bottle in rise" style="--i:9; left: 1066px"><div class="bwrap" data-click data-b="2">
+    <img src="assets/bote_descanso.png" alt="Bote de Meton Descanso"><div class="floor"></div>
+    <h3>Descanso</h3><span>Noche</span></div></div>
+  <div class="pop" data-pop="0" data-click style="left: 420px; transform-origin: left center">
+    <div class="dot" style="background: var(--blue)"></div><h4>Foco</h4>
+    <p>Citicolina · L-teanina · Bacopa · Vitamina B5 · Zinc</p><small>2 cápsulas por la mañana</small></div>
+  <div class="pop" data-pop="1" data-click style="left: 952px; transform-origin: left center">
+    <div class="dot" style="background: #F2F2F3"></div><h4>Salud cerebral</h4>
+    <p>Melena de león · Ginkgo biloba · Folato · B12 · Vitamina E</p><small>2 cápsulas al día</small></div>
+  <div class="pop" data-pop="2" data-click style="left: 800px; transform-origin: right center">
+    <div class="dot" style="background: #A9A9AD"></div><h4>Descanso</h4>
+    <p>Ashwagandha · Magnesio · Vitamina B6</p><small>2 cápsulas por la noche</small></div>
+  <aside class="notes" data-who="[PENDIENTE]">4 PULSACIONES: mañana (Foco), día (Salud cerebral), noche (Descanso) y los tres juntos. INTERACTIVO: un clic en cualquier bote abre sus ingredientes; otro clic o Esc lo cierra. Y esto es lo que vendemos. Una gama de tres botes, cada uno pensado para un momento del día. [Pulsar] Foco, para la mañana: para empezar las jornadas de concentración, de estudio o de trabajo intenso. [Pulsar] Salud cerebral, para tomar cada día dentro de una rutina de cuidado a largo plazo. [Pulsar] Y Descanso, para la noche, dentro de tu rutina de desconexión. [Pulsar] Lo importante es la idea: no es una pastilla para todo, es un sistema que acompaña tu día, como el plan de un deportista. [Nota: los botes son renders provisionales; en la etiqueta del central aún pone «Memoria», nombre que hemos cambiado por «Salud cerebral».]</aside>
+</section>
+
+<!-- 11 · Por dentro -->
+<section class="slide light" data-theme="light">
+  <div class="label in fade" style="--i:0">03 · La solución</div>
+  <div class="title in" style="--i:1">Qué lleva cada bote</div>
+  <div class="card in" style="--i:3; left: var(--m)">
+    <div class="dot" style="background: var(--blue)"></div><h3>Foco</h3>
+    <p>Citicolina · L-teanina · Bacopa · Vitamina B5 · Zinc</p><small>2 cápsulas por la mañana</small>
+  </div>
+  <div class="card in" style="--i:5; left: 576px">
+    <div class="dot" style="background: var(--black)"></div><h3>Salud cerebral</h3>
+    <p>Melena de león · Ginkgo biloba · Folato · B12 · Vitamina E</p><small>2 cápsulas al día</small>
+  </div>
+  <div class="card in" style="--i:7; left: 1056px">
+    <div class="dot" style="background: var(--graphite)"></div><h3>Descanso</h3>
+    <p>Ashwagandha · Magnesio · Vitamina B6</p><small>2 cápsulas por la noche</small>
+  </div>
+  <div class="foot in fade" style="--i:9">Cápsula vegetal · Solo declaraciones autorizadas (Reglamento UE 432/2012)</div>
+  <aside class="notes" data-who="[PENDIENTE]">Por dentro, cada bote combina dos tipos de ingredientes: vitaminas y minerales con un papel reconocido, y extractos y compuestos que hoy se usan en suplementación cognitiva. Cápsulas vegetales y dos al día en todos. Y aquí somos muy estrictos. En Europa lo que se puede decir de un suplemento está regulado, y solo usaremos las declaraciones autorizadas. Por ejemplo: en Foco, el zinc, 10 miligramos al día, contribuye a la función cognitiva normal. En Salud cerebral, el folato, 200 microgramos, y la vitamina B12, 25 microgramos, contribuyen a la función psicológica normal. En Descanso, el magnesio, 112 miligramos, contribuye a disminuir el cansancio y la fatiga. Del resto de ingredientes no vamos a prometer efectos. [Nota interna: fórmula v0.1, todavía en ajuste con el laboratorio; hay variantes sin decidir. Comprobar el texto oficial en español de las declaraciones antes de presentar.]</aside>
+</section>
+
+<!-- 12 · El nombre: ciclo metónico (2 pasos) -->
+<section class="slide light" data-theme="light" data-steps="2" data-hook="meton">
+  <div class="label in fade" style="--i:0">04 · El nombre</div>
+  <div class="title in" style="--i:1">Metón resolvió con la mente<br>un problema de siglos</div>
+  <div class="avatar in grow" style="--i:2; left: var(--m); top: 300px; width: 420px; height: 420px">
+    <svg viewBox="0 0 520 520" role="img" aria-label="Ilustración de Metón de Atenas sincronizando el sol y la luna">
+      <g clip-path="url(#clipAv)">
+        <rect width="520" height="520" fill="#0F0F0F"/>
+        <g fill="#FFFFFF" opacity=".45"><circle cx="90" cy="230" r="2.5"/><circle cx="430" cy="220" r="2.5"/><circle cx="200" cy="60" r="2"/><circle cx="330" cy="70" r="2"/><circle cx="460" cy="150" r="2"/><circle cx="70" cy="140" r="2"/></g>
+        <path d="M100 176 Q260 30 420 176" fill="none" stroke="#3B3B3D" stroke-width="3" stroke-dasharray="8 10"/>
+        <circle class="m-glow" cx="260" cy="120" r="56" fill="none" stroke="#2E5CFF" stroke-width="4"/>
+        <g class="sky sky-sun"><g class="drift d-sun"><circle cx="140" cy="130" r="36" fill="#2E5CFF"/></g></g>
+        <g class="sky sky-moon"><g class="drift d-moon"><circle cx="380" cy="130" r="31" fill="none" stroke="#F2F2F3" stroke-width="6"/></g></g>
+        <g class="av-breath">
+          <path d="M90 520 C90 446 160 414 260 414 C360 414 430 446 430 520 Z" fill="#DBDBDB"/>
+          <path d="M150 432 L176 424 L340 520 L300 520 Z" fill="#2E5CFF"/>
+          <rect x="232" y="360" width="56" height="62" fill="#F2F2F3"/>
+        </g>
+        <g class="av-head m-head">
+          <g fill="#A9A9AD"><circle cx="200" cy="268" r="17"/><circle cx="214" cy="248" r="17"/><circle cx="236" cy="236" r="17"/><circle cx="260" cy="232" r="17"/><circle cx="284" cy="236" r="17"/><circle cx="306" cy="248" r="17"/><circle cx="320" cy="268" r="17"/></g>
+          <ellipse cx="260" cy="318" rx="66" ry="76" fill="#F2F2F3"/>
+          <path d="M196 322 C198 380 228 398 260 398 C292 398 322 380 324 322 C312 356 290 366 260 366 C230 366 208 356 196 322 Z" fill="#A9A9AD"/>
+          <g fill="#A9A9AD"><circle cx="214" cy="372" r="13"/><circle cx="234" cy="392" r="13"/><circle cx="260" cy="400" r="13"/><circle cx="286" cy="392" r="13"/><circle cx="306" cy="372" r="13"/></g>
+          <rect x="220" y="288" width="30" height="7" rx="3.5" fill="#8A8A8E" class="m-brow"/>
+          <rect x="270" y="288" width="30" height="7" rx="3.5" fill="#8A8A8E" class="m-brow"/>
+          <g class="av-eyes"><circle cx="236" cy="308" r="6.5" fill="#0F0F0F"/><circle cx="284" cy="308" r="6.5" fill="#0F0F0F"/></g>
+          <path d="M262 316 L256 334 H266" fill="none" stroke="#B3B3B7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M236 346 Q260 336 284 346 Q260 352 236 346 Z" fill="#A9A9AD"/>
+          <path class="m-mouth" d="M250 356 H270" stroke="#3B3B3D" stroke-width="4" stroke-linecap="round"/>
+          <path class="m-smile" d="M244 354 Q260 366 276 354" fill="none" stroke="#3B3B3D" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(-34 -44)">
+        <g transform="rotate(-8 360 470)">
+          <rect x="300" y="432" width="118" height="84" rx="6" fill="#B3B3B7"/>
+          <rect x="310" y="442" width="98" height="64" rx="3" fill="#6F6F74"/>
+          <g class="m-ink" stroke="#F2F2F3" stroke-width="3" stroke-linecap="round"><path class="l1" d="M320 458 H380"/><path class="l2" d="M320 472 H366"/><path class="l3" d="M320 486 H390"/></g>
+        </g>
+        <path d="M440 530 Q420 470 352 420" fill="none" stroke="#C8C8CC" stroke-width="30" stroke-linecap="round"/><g class="m-stylus"><path d="M360 440 Q350 430 352 420" fill="none" stroke="#C8C8CC" stroke-width="30" stroke-linecap="round"/><path d="M352 404 L392 474" stroke="#DBDBDB" stroke-width="6" stroke-linecap="round"/><circle cx="350" cy="416" r="16" fill="#F2F2F3"/></g></g>
+      </g>
+    </svg>
+  </div>
+  <div class="abs kicker lbl-sync" style="left: var(--m); top: 744px; width: 420px; text-align: center; color: var(--blue)">Sincronizados</div>
+  <div class="abs" style="left: 840px; top: 340px; width: 660px">
+    <div class="kicker in" style="--i:4">Atenas, 432 a. C.</div>
+    <p class="st" data-step="1" style="margin-top: 26px; font: 400 32px/1.3 var(--body)">El calendario del sol y el de la luna no encajaban. Metón los sincronizó.</p>
+    <div class="big-num st" data-step="2" style="margin-top: 44px"><span class="yrs">0</span> años = <span class="lun">0</span> lunas</div>
+  </div>
+  <aside class="notes" data-who="[PENDIENTE]">2 PULSACIONES: el problema y, después, la solución. Metón aparece con su tablilla; sobre él, el sol y la luna se mueven a destiempo. En la segunda pulsación se juntan en el mismo punto mientras cuentan los años y las lunas, y Metón sonríe. Ya sabéis qué vendemos. Ahora, de dónde sale la marca. El nombre viene de Metón de Atenas, un astrónomo y matemático del siglo V antes de Cristo. [Pulsar] Los griegos tenían un problema: el calendario del sol y el de la luna no encajaban, y eso desordenaba las cosechas y las fiestas. Durante generaciones nadie lo resolvió. [Pulsar] En el 432 antes de Cristo, Metón calculó que cada 19 años el sol y la luna vuelven a coincidir: 19 años equivalen casi exactamente a 235 meses lunares. Es el ciclo metónico. Sin tecnología, solo con su cabeza. Por eso nos gusta: Metón resolvió con la mente un problema que llevaba siglos sin solución, y nosotros queremos dar soporte a las mentes que resuelven problemas grandes. [Nota: el nombre aún no es definitivo ni está registrado.]</aside>
+</section>
+
+<!-- 13 · El logo (3 pasos con resaltado sobre el símbolo) -->
+<section class="slide light" data-theme="light" data-steps="3" data-hook="logo">
+  <div class="label in fade" style="--i:0">04 · El logo</div>
+  <div class="title in" style="--i:1">Una neurona, reducida a lo esencial</div>
+  <img class="abs in grow" style="--i:2; left: 150px; top: 300px; width: 440px; height: 440px" src="assets/sym_black.png" alt="Símbolo de Meton: una neurona simplificada">
+  <svg class="ov" viewBox="0 0 374 374" aria-hidden="true">
+    <g data-ov="1"><circle class="ring" cx="186" cy="187" r="62" fill="none" stroke="#2E5CFF" stroke-width="6"/></g>
+    <g data-ov="2" fill="#2E5CFF">
+      <rect x="182" y="151" width="18" height="18"/>
+      <rect x="170" y="206" width="18" height="18"/>
+    </g>
+    <g data-ov="3">
+      <path class="arrowpath" d="M322 168 H214" stroke="#2E5CFF" stroke-width="8" fill="none" stroke-linecap="square"/>
+      <path class="arrowpath" d="M50 204 H158" stroke="#2E5CFF" stroke-width="8" fill="none" stroke-linecap="square"/>
+      <circle cx="186" cy="187" r="9" fill="#2E5CFF"/>
+    </g>
+  </svg>
+  <div class="ann st" data-step="1" style="top: 310px"><div class="n">1</div><div><h4>Núcleo y dendritas</h4><p>Lo esencial de una neurona real</p></div></div>
+  <div class="ann st" data-step="2" style="top: 460px"><div class="n">2</div><div><h4>Ángulos rectos</h4><p>Un lenguaje técnico, de producto fiable</p></div></div>
+  <div class="ann st" data-step="3" style="top: 610px"><div class="n">3</div><div><h4>Dos flechas, un foco</h4><p>Las dos mitades apuntan al mismo punto</p></div></div>
+  <aside class="notes" data-who="[PENDIENTE]">3 PULSACIONES: cada una resalta una parte del símbolo. El logo parte de la neurona, la unidad básica del cerebro. [Pulsar] Se tomó una imagen real y se fue quitando todo lo que sobraba hasta quedarnos con lo esencial: un núcleo y sus ramificaciones, las dendritas. [Pulsar] Las uniones son ángulos rectos, no curvas orgánicas. Eso le da un aire técnico, de producto preciso y de confianza. [Pulsar] Y si lo miráis otra vez, las dos mitades son también dos flechas que van hacia el mismo punto: el foco, que es la idea central de la marca. Buscábamos un símbolo sencillo, que se reconozca en pequeño y que tenga una segunda lectura para quien conoce la historia, como pasa con muchas marcas deportivas.</aside>
+</section>
+
+<!-- 14 · Identidad -->
+<section class="slide light" data-theme="light">
+  <div class="label in fade" style="--i:0">04 · Identidad</div>
+  <div class="title in" style="--i:1">Clínico. Sofisticado. Minimalista</div>
+  <div class="swatch in" style="--i:3; left: var(--m)"><div class="dot" style="background: var(--blue)"></div><span>Azul</span></div>
+  <div class="swatch in" style="--i:4; left: 306px"><div class="dot" style="background: var(--black)"></div><span>Negro</span></div>
+  <div class="swatch in" style="--i:5; left: 516px"><div class="dot" style="background: var(--graphite)"></div><span>Gris oscuro</span></div>
+  <div class="swatch in" style="--i:6; left: 726px"><div class="dot" style="background: var(--light)"></div><span>Gris claro</span></div>
+  <div class="type-sample in" style="--i:8; top: 320px"><b style="font-family: var(--head); font-weight: 700">Aa</b><span>Space Grotesk</span></div>
+  <div class="type-sample in" style="--i:9; top: 470px"><b style="font-family: var(--body); font-weight: 400">Aa</b><span>Nohemi</span></div>
+  <img class="abs in fade" style="--i:11; left: var(--m); top: 660px; width: 400px" src="assets/logo_color.png" alt="Logotipo de Meton en color">
+  <aside class="notes" data-who="[PENDIENTE]">La identidad visual sigue tres palabras: clínico, sofisticado y minimalista. El color principal es un azul eléctrico: concentración, tecnología y confianza, con un punto de energía. Lo acompañan el gris, que da seriedad y elegancia, y el negro y el blanco como base. El nombre va en Space Grotesk, una tipografía moderna con ángulos rectos en letras como la m y la n, que conecta con el símbolo. La secundaria es Nohemi. Y el tono de voz es el mismo: hablamos claro, de igual a igual, sin promesas mágicas ni frases grandilocuentes. Esta misma presentación está hecha con estas reglas.</aside>
+</section>
+
+<!-- 15 · Cómo lo fabricamos (3 pasos) -->
+<section class="slide light" data-theme="light" data-steps="3">
+  <div class="label in fade" style="--i:0">05 · Cómo lo fabricamos</div>
+  <div class="title in" style="--i:1">Nosotros diseñamos.<br>Un laboratorio certificado fabrica</div>
+  <div class="step st grow" data-step="1" style="left: 96px"><div class="dot proc" style="background: var(--blue)"><svg viewBox="30 30 240 240" role="img" aria-label="Ingredientes entrando en una cápsula">
+      <g class="pr-drops" fill="#FFFFFF"><circle class="d1" cx="168" cy="70" r="9"/><circle class="d2" cx="186" cy="58" r="9"/><circle class="d3" cx="204" cy="70" r="9"/></g>
+      <path d="M150 142 H108 A28 28 0 0 0 108 198 H150 Z" fill="#FFFFFF"/>
+      <path class="pr-half" d="M150 144.5 H192 A25.5 25.5 0 0 1 192 195.5 H150" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+    </svg></div><h3>Fórmula y marca</h3><p>Meton</p></div>
+  <div class="arrow st draw" data-step="2" style="left: 470px; width: 150px"></div>
+  <div class="step st grow" data-step="2" style="--j:3; left: 610px"><div class="dot proc" style="background: var(--black)"><svg viewBox="30 30 240 240" role="img" aria-label="Cinta de fabricación con cápsulas">
+      <rect x="105" y="62" width="90" height="50" rx="6" fill="#3B3B3D"/>
+      <circle class="pr-led" cx="180" cy="80" r="6" fill="#2E5CFF"/>
+      <rect class="pr-press" x="138" y="112" width="24" height="22" fill="#DBDBDB"/>
+      <g class="pr-belt"><g transform="translate(-58.5 0)"><rect x="0" y="172" width="32" height="14" rx="7" fill="#2E5CFF"/><rect x="16" y="172" width="16" height="14" rx="7" fill="#FFFFFF"/><rect x="16" y="172" width="8" height="14" fill="#FFFFFF"/></g><g transform="translate(-3.5 0)"><rect x="0" y="172" width="32" height="14" rx="7" fill="#2E5CFF"/><rect x="16" y="172" width="16" height="14" rx="7" fill="#FFFFFF"/><rect x="16" y="172" width="8" height="14" fill="#FFFFFF"/></g><g transform="translate(51.5 0)"><rect x="0" y="172" width="32" height="14" rx="7" fill="#2E5CFF"/><rect x="16" y="172" width="16" height="14" rx="7" fill="#FFFFFF"/><rect x="16" y="172" width="8" height="14" fill="#FFFFFF"/></g><g transform="translate(106.5 0)"><rect x="0" y="172" width="32" height="14" rx="7" fill="#2E5CFF"/><rect x="16" y="172" width="16" height="14" rx="7" fill="#FFFFFF"/><rect x="16" y="172" width="8" height="14" fill="#FFFFFF"/></g><g transform="translate(161.5 0)"><rect x="0" y="172" width="32" height="14" rx="7" fill="#2E5CFF"/><rect x="16" y="172" width="16" height="14" rx="7" fill="#FFFFFF"/><rect x="16" y="172" width="8" height="14" fill="#FFFFFF"/></g><g transform="translate(216.5 0)"><rect x="0" y="172" width="32" height="14" rx="7" fill="#2E5CFF"/><rect x="16" y="172" width="16" height="14" rx="7" fill="#FFFFFF"/><rect x="16" y="172" width="8" height="14" fill="#FFFFFF"/></g><g transform="translate(271.5 0)"><rect x="0" y="172" width="32" height="14" rx="7" fill="#2E5CFF"/><rect x="16" y="172" width="16" height="14" rx="7" fill="#FFFFFF"/><rect x="16" y="172" width="8" height="14" fill="#FFFFFF"/></g></g>
+      <path d="M40 194 H260" stroke="#DBDBDB" stroke-width="4"/>
+      <g fill="none" stroke="#6F6F74" stroke-width="3"><circle cx="80" cy="206" r="8"/><circle cx="150" cy="206" r="8"/><circle cx="220" cy="206" r="8"/></g>
+    </svg></div><h3>Fabricación</h3><p>Laboratorio externo en España o la UE</p></div>
+  <div class="arrow st draw" data-step="3" style="left: 984px; width: 150px"></div>
+  <div class="step st grow" data-step="3" style="--j:3; left: 1124px"><div class="dot proc" style="background: var(--blue)"><svg viewBox="30 30 240 240" role="img" aria-label="Bote de Meton entrando en una bolsa de compra">
+      <path d="M126 152 C126 118 174 118 174 152" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+      <g class="pr-bottle">
+        <rect x="134" y="104" width="32" height="14" rx="3" fill="#3B3B3D"/>
+        <rect x="128" y="118" width="44" height="58" rx="10" fill="#FFFFFF"/>
+        <rect x="128" y="134" width="44" height="22" fill="#0F0F0F"/>
+      </g>
+      <rect x="96" y="150" width="108" height="92" rx="6" fill="#FFFFFF"/>
+      <image href="assets/sym_black.png" x="132" y="178" width="36" height="36"/>
+      <g class="pr-check"><circle cx="212" cy="140" r="22" fill="#0F0F0F"/><path d="M201 140 L209 148 L224 132" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg></div><h3>Venta y cliente</h3><p>Meton</p></div>
+  <aside class="notes" data-who="[PENDIENTE]">3 PULSACIONES: un paso por pulsación; cada círculo tiene su animación del proceso (cápsula, cinta de fabricación y bote entrando en la bolsa). Ya conocéis el producto y la marca. Ahora, cómo hacerlo realidad. ¿Cómo lo vamos a fabricar? No vamos a montar una fábrica. Usamos un modelo muy habitual en suplementación que se llama private label, o marca blanca a medida. [Pulsar] Nosotros definimos la fórmula y creamos la marca. [Pulsar] Un laboratorio externo, con instalaciones en España o en la Unión Europea, registrado sanitariamente y con certificaciones de calidad, la fabrica, la analiza lote a lote y la envasa. [Pulsar] Y nosotros ponemos la etiqueta y la vendemos al cliente. Así podemos empezar con tiradas pequeñas, sin invertir en maquinaria, y centrarnos en lo que nos diferencia: la marca, el producto y la relación con el cliente. [No nombrar laboratorios ni dar precios ni cantidades mínimas.]</aside>
+</section>
+
+<!-- 16 · Próximos pasos (4 pasos) -->
+<section class="slide dark" data-theme="dark" data-steps="4" data-hook="pasos">
+  <div class="label in fade" style="--i:0">05 · Próximos pasos</div>
+  <div class="title in" style="--i:1">Hacia el MVP, en marzo de 2027</div>
+  <div class="tl-line in draw" style="--i:2"></div>
+  <div class="tl-progress"></div>
+  <div class="tl st" data-step="1" style="left: 106px"><div class="tl-ico" style="left: -14px"><svg viewBox="0 0 150 130" role="img" aria-label="Los tres botes de la gama">
+        <path d="M14 104 H136" stroke="#3B3B3D" stroke-width="3"/><g class="tb tb1"><rect x="35" y="36" width="16" height="10" rx="2" fill="#6F6F74"/><rect x="30" y="46" width="26" height="56" rx="6" fill="#FFFFFF"/><rect x="30" y="62" width="26" height="18" fill="#2E5CFF"/></g><g class="tb tb2"><rect x="67" y="36" width="16" height="10" rx="2" fill="#6F6F74"/><rect x="62" y="46" width="26" height="56" rx="6" fill="#FFFFFF"/><rect x="62" y="62" width="26" height="18" fill="#0F0F0F"/></g><g class="tb tb3"><rect x="99" y="36" width="16" height="10" rx="2" fill="#6F6F74"/><rect x="94" y="46" width="26" height="56" rx="6" fill="#FFFFFF"/><rect x="94" y="62" width="26" height="18" fill="#6F6F74"/></g>
+      </svg></div><div class="dot"><span class="pulse"></span></div><h3>Hoy</h3><p>Marca y gama definidas</p></div>
+  <div class="tl st" data-step="2" style="left: 590px; text-align: center"><div class="tl-ico" style="left: 135px"><svg viewBox="0 0 150 130" role="img" aria-label="Matraz de laboratorio con burbujas">
+        <path d="M51 90 L99 90 L111 108 Q114 114 107 114 H43 Q36 114 39 108 Z" fill="#2E5CFF"/>
+        <g class="bub" fill="#FFFFFF"><circle class="b1" cx="64" cy="104" r="4.5"/><circle class="b2" cx="78" cy="106" r="3.5"/><circle class="b3" cx="90" cy="103" r="4"/></g>
+        <path d="M60 18 H90 M65 18 V54 L39 108 Q36 114 43 114 H107 Q114 114 111 108 L85 54 V18" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg></div><div class="dot" style="margin: 0 auto"></div><h3>Siguiente</h3><p>Fórmula final y primeras muestras</p></div>
+  <div class="tl st" data-step="3" style="left: 1094px; text-align: right"><div class="tl-ico" style="left: 284px"><svg viewBox="0 0 150 130" role="img" aria-label="Calendario que avanza hasta marzo de 2027">
+        <defs><clipPath id="calClip"><rect x="30" y="40" width="90" height="72"/></clipPath></defs>
+        <rect x="30" y="12" width="90" height="104" rx="10" fill="#FFFFFF"/>
+        <path d="M30 22 A10 10 0 0 1 40 12 H110 A10 10 0 0 1 120 22 V38 H30 Z" fill="#2E5CFF"/>
+        <rect x="52" y="4" width="7" height="16" rx="3" fill="#DBDBDB"/><rect x="91" y="4" width="7" height="16" rx="3" fill="#DBDBDB"/>
+        <g clip-path="url(#calClip)"><g class="cal-strip"><text x="75" y="-174" class="cal-m">NOV</text><text x="75" y="-155" class="cal-y">2026</text><text x="75" y="-110" class="cal-m">DIC</text><text x="75" y="-91" class="cal-y">2026</text><text x="75" y="-46" class="cal-m">ENE</text><text x="75" y="-27" class="cal-y">2027</text><text x="75" y="18" class="cal-m">FEB</text><text x="75" y="37" class="cal-y">2027</text><text x="75" y="82" class="cal-m mar">MAR</text><text x="75" y="101" class="cal-y">2027</text></g></g>
+      </svg></div><div class="dot" style="background: var(--blue); margin-left: auto"></div><h3 style="color: #7f9bff">Marzo 2027</h3><p>Lanzamiento del MVP</p></div>
+  <p class="abs muted st fade" data-step="4" style="left: var(--m); top: 760px; font: 400 22px/1.3 var(--body)">Después: más que suplementos. Hábitos, entrenamiento y comunidad para el atleta cognitivo.</p>
+  <aside class="notes" data-who="[PENDIENTE]">4 PULSACIONES: hoy, siguiente, marzo 2027 y la visión. La barra azul avanza con cada hito; el calendario cuenta los meses que faltan hasta marzo. ¿Dónde estamos? [Pulsar] Hoy tenemos la marca construida y la gama de tres productos definida. [Pulsar] El siguiente paso es cerrar las fórmulas con el laboratorio y probar las primeras muestras. [Pulsar] Y el objetivo es lanzar el MVP, nuestra primera versión a la venta, en marzo de 2027. [Pulsar] A más largo plazo, la idea es que Meton sea algo más que suplementos: hábitos de trabajo, entrenamiento y comunidad para el atleta cognitivo. Pero eso es para después; primero, demostrar que los tres botes funcionan como negocio.</aside>
+</section>
+
+<!-- 17 · Cierre -->
+<section class="slide blue" data-theme="blue">
+  <div class="statement in" style="--i:0; top: 200px; width: 1100px">Tu cerebro es tu<br>ventaja competitiva.<br>Trátalo como tal</div>
+  <img class="abs in grow" style="--i:4; right: var(--m); bottom: 96px; width: 230px; height: 230px" src="assets/sym_white.png" alt="Símbolo de Meton">
+  <aside class="notes" data-who="[PENDIENTE]">Y nos quedamos con una frase. Cuidamos el cuerpo porque sabemos que es importante. Pero para la mayoría de nosotros, lo que de verdad marca la diferencia es la cabeza. Tu cerebro es tu ventaja competitiva. Trátalo como tal. Eso es Meton.</aside>
+</section>
+
+<!-- 18 · Preguntas -->
+<section class="slide dark" data-theme="none">
+  <div class="abs in" style="--i:0; left: 0; right: 0; top: 250px; text-align: center; font: 700 104px/1 var(--head); letter-spacing: -.03em">¿Preguntas?</div>
+  <img class="abs in fade" style="--i:3; left: 50%; top: 480px; width: 480px; margin-left: -240px" src="assets/logo_white.png" alt="Logotipo de Meton">
+  <div class="abs in fade" style="--i:5; left: 0; right: 0; bottom: 64px; text-align: center; font: 400 20px/1 var(--body); color: #A4A4A8">Jorge Martínez · Jorge Iñigo</div>
+  <aside class="notes" data-who="[PENDIENTE]">Muchas gracias. ¿Tenéis alguna pregunta? [Preguntas probables y respuesta corta.] ¿Funciona? Solo decimos lo que la normativa europea permite decir de cada ingrediente, y la fórmula está en desarrollo con un laboratorio. ¿Hay competencia? Sí, existen otras marcas de salud cognitiva; nuestra apuesta es la marca, el método y la gama por momentos del día. ¿Cuánto costará? Lo estamos cerrando; no lo contamos hoy.</aside>
+</section>
+
+<div id="counter"><span class="steps"></span><span class="num"></span></div>
+<div id="blackout"></div>
+</div>
+</div>
+
+<div id="notes-panel"><div class="who"></div><div class="txt"></div></div>
+<div id="help">→ / espacio: avanzar · ← : volver · F: pantalla completa · N: notas · S: presentador · B: pantalla en negro</div>
+
+<div id="presenter">
+  <div id="p-bar"><span><span id="p-count"></span> · <span id="p-step"></span></span><span id="p-timer">00:00</span><small>R: reiniciar cronómetro · ←/→: navegar</small></div>
+  <div id="p-left"><div class="p-cap">Ahora</div><div class="p-frame" id="p-cur"></div></div>
+  <div id="p-right"><div class="p-cap">Siguiente diapositiva</div><div class="p-frame" id="p-next" style="aspect-ratio: 16 / 9"></div><div id="p-notes"></div></div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById("stage");
+  const slides = Array.from(stage.querySelectorAll(".slide"));
+  const N = slides.length;
+  const counterNum = document.querySelector("#counter .num");
+  const counterSteps = document.querySelector("#counter .steps");
+  const notesPanel = document.getElementById("notes-panel");
+  const isPresenter = location.hash === "#presenter";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur = 0, step = 0, presenterWin = null, cafe = 0;
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const maxSteps = (s) => parseInt(s.dataset.steps || "0", 10);
+  const noteOf = (i) => { const a = slides[i] && slides[i].querySelector(".notes"); return a ? { who: "Habla: " + (a.dataset.who || "[PENDIENTE]"), txt: a.textContent.trim() } : { who: "", txt: "" }; };
+
+  // cubic-bezier(0.77, 0, 0.175, 1): la misma curva que --ease-in-out, para el contador del ciclo
+  function bezier(p1x, p1y, p2x, p2y) {
+    const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
+    const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t;
+    const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => { let t = x; for (let k = 0; k < 8; k++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-5 || !d) break; t -= e / d; } return sy(Math.min(1, Math.max(0, t))); };
+  }
+  const easeInOut = bezier(0.77, 0, 0.175, 1);
+
+  // ---------- Estados por diapositiva (sirven igual para la vista principal, el presentador y la impresión) ----------
+  const hooks = {
+    meton(s, k, instant) {
+      s.classList.toggle("synced", k >= 2);
+      const y = s.querySelector(".yrs"), l = s.querySelector(".lun");
+      cancelAnimationFrame(s._raf);
+      if (k < 2) { y.textContent = "0"; l.textContent = "0"; return; }
+      if (instant || reduce) { y.textContent = "19"; l.textContent = "235"; return; }
+      const t0 = performance.now(), D = 2400;
+      const tick = (now) => {
+        const p = easeInOut(Math.min(1, (now - t0) / D));
+        y.textContent = Math.round(19 * p); l.textContent = Math.round(235 * p);
+        if (p < 1) s._raf = requestAnimationFrame(tick);
+      };
+      s._raf = requestAnimationFrame(tick);
+    },
+    logo(s, k) {
+      s.querySelectorAll("[data-ov]").forEach((g) => g.classList.toggle("on", +g.dataset.ov === k));
+      s.querySelectorAll(".ann").forEach((a) => a.classList.toggle("past", +a.dataset.step < k));
+    },
+    pasos(s, k) {
+      s.querySelector(".tl-progress").style.transform = "scaleX(" + [0, 0, 0.5, 1, 1][k] + ")";
+    },
+    gama(s, k) {
+      const focus = k >= 1 && k <= 3 ? k - 1 : -1;
+      setBottleFocus(s, focus);
+      const m = s.querySelector(".marker");
+      m.style.opacity = focus >= 0 ? "1" : "0";
+      if (focus >= 0) m.style.transform = "translateX(" + (focus * 533.5) + "px)";
+      s.querySelectorAll(".pop").forEach((p) => p.classList.remove("open"));
+    },
+  };
+  function setBottleFocus(s, focus) {
+    s.querySelectorAll(".bwrap").forEach((b) => {
+      const me = +b.dataset.b;
+      b.classList.toggle("dim", focus >= 0 && me !== focus);
+      b.querySelector("span").classList.toggle("hot", me === focus);
+    });
+  }
+
+  function applyStep(s, k, instant) {
+    if (instant) s.classList.add("noanim");
+    s.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("on", +el.dataset.step <= k));
+    const h = hooks[s.dataset.hook];
+    if (h) h(s, k, instant);
+    if (instant) { void s.offsetWidth; s.classList.remove("noanim"); }
+  }
+
+  // ---------- Vista principal ----------
+  function fit() {
+    const sc = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = "scale(" + sc + ")";
+  }
+
+  function updateUI() {
+    const s = slides[cur], m = maxSteps(s);
+    stage.dataset.theme = s.dataset.theme || "light";
+    counterNum.textContent = pad(cur + 1) + " / " + pad(N);
+    counterSteps.innerHTML = m ? Array.from({ length: m }, (_, k) => '<i class="' + (k < step ? "on" : "") + '"></i>').join("") : "";
+    const n = noteOf(cur);
+    notesPanel.querySelector(".who").textContent = n.who + (m ? " · paso " + step + " de " + m : "");
+    notesPanel.querySelector(".txt").textContent = n.txt;
+    if (history.replaceState) history.replaceState(null, "", "#" + (cur + 1) + (step ? "." + step : ""));
+    if (presenterWin && !presenterWin.closed) presenterWin.postMessage({ type: "goto", i: cur, step, cafe }, "*");
+  }
+
+  function showSlide(i, atEnd) {
+    i = Math.max(0, Math.min(N - 1, i));
+    const old = slides[cur], s = slides[i];
+    if (old !== s || !s.classList.contains("active")) {
+      if (old !== s) {
+        old.classList.remove("active", "static");
+        old.classList.add("leaving");
+        setTimeout(() => old.classList.remove("leaving"), 480);
+      }
+      step = atEnd ? maxSteps(s) : 0;
+      applyStep(s, step, true);
+      s.classList.toggle("static", !!atEnd);
+      void s.offsetWidth;
+      s.classList.add("active");
+    }
+    cur = i;
+    updateUI();
+  }
+
+  function next() {
+    const s = slides[cur];
+    if (step < maxSteps(s)) { step++; applyStep(s, step, false); updateUI(); }
+    else if (cur < N - 1) showSlide(cur + 1, false);
+  }
+  function prev() {
+    const s = slides[cur];
+    if (step > 0) { step--; applyStep(s, step, true); updateUI(); }
+    else if (cur > 0) showSlide(cur - 1, true);
+  }
+  function go(d) { d === "first" ? showSlide(0) : d === "last" ? showSlide(N - 1) : d > 0 ? next() : prev(); }
+
+  // ---------- Contador de cafés ----------
+  const cafeSlide = stage.querySelector('[data-hook="cafe"]');
+  const cupsBox = cafeSlide.querySelector(".cups");
+  const MAX_CUPS = 40;
+  function setCafe(n) {
+    cafe = Math.max(0, Math.min(999, n));
+    const want = Math.min(cafe, MAX_CUPS);
+    while (cupsBox.children.length < want) {
+      const c = document.createElement("div");
+      c.className = "cup";
+      c.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#cup"/></svg>';
+      cupsBox.appendChild(c);
+      requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("on")));
+    }
+    while (cupsBox.children.length > want) cupsBox.lastChild.remove();
+    cafeSlide.querySelector(".cafe-n").textContent = cafe;
+    cafeSlide.querySelector(".cafe-w").textContent = cafe === 1 ? "café" : "cafés";
+    cafeSlide.querySelector(".cafe-line").classList.toggle("on", cafe > 0);
+    document.querySelectorAll(".cafe-ref").forEach((r) => { r.textContent = cafe > 0 ? "· " + cafe + " hoy en esta sala" : ""; });
+  }
+  let digitBuf = "", digitT;
+  function cafeKey(e) {
+    if (slides[cur] !== cafeSlide) return false;
+    if (e.key === "+" || e.key === "=") { setCafe(cafe + 1); return true; }
+    if (e.key === "-" || e.key === "_") { setCafe(cafe - 1); return true; }
+    if (/^[0-9]$/.test(e.key)) {
+      digitBuf = (digitBuf + e.key).slice(-3);
+      setCafe(parseInt(digitBuf, 10));
+      clearTimeout(digitT); digitT = setTimeout(() => (digitBuf = ""), 1500);
+      return true;
+    }
+    return false;
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  }
+  function navKey(e) {
+    const k = e.key;
+    if (e.metaKey || e.ctrlKey || e.altKey) return null;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) return 1;
+    if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) return -1;
+    if (k === "Home") return "first";
+    if (k === "End") return "last";
+    return null;
+  }
+
+  // ---------- Impresión: todo revelado ----------
+  window.addEventListener("beforeprint", () => slides.forEach((s) => applyStep(s, maxSteps(s), true)));
+  window.addEventListener("afterprint", () => slides.forEach((s, k) => applyStep(s, k === cur ? step : 0, true)));
+
+  if (!isPresenter) {
+    window.addEventListener("resize", fit);
+    fit();
+    const fromHash = () => {
+      const [hs, hk] = (location.hash || "").replace("#", "").split(".").map((x) => parseInt(x, 10));
+      showSlide(isNaN(hs) ? 0 : hs - 1);
+      if (hk > 0) { step = Math.min(hk, maxSteps(slides[cur])); applyStep(slides[cur], step, true); updateUI(); }
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+
+    document.addEventListener("keydown", (e) => {
+      if (cafeKey(e)) { e.preventDefault(); return; }
+      const d = navKey(e);
+      if (d !== null) { e.preventDefault(); go(d); return; }
+      const k = e.key.toLowerCase();
+      if (k === "f") toggleFullscreen();
+      else if (k === "n") notesPanel.classList.toggle("open");
+      else if (k === "s") presenterWin = window.open(location.href.split("#")[0] + "#presenter", "meton-presentador", "width=1280,height=760");
+      else if (k === "b" || k === ".") document.getElementById("blackout").classList.toggle("on");
+      else if (k === "escape" && slides[cur].dataset.hook === "gama") hooks.gama(slides[cur], step);
+    });
+
+    // Clic: avanza, salvo en elementos interactivos
+    document.getElementById("viewport").addEventListener("click", (e) => {
+      if (e.button !== 0) return;
+      const cafeBtn = e.target.closest("[data-cafe]");
+      if (cafeBtn) { setCafe(cafe + parseInt(cafeBtn.dataset.cafe, 10)); return; }
+      const b = e.target.closest(".bwrap");
+      if (b) {
+        const s = b.closest(".slide"), idx = +b.dataset.b, pop = s.querySelector('[data-pop="' + idx + '"]');
+        const wasOpen = pop.classList.contains("open");
+        s.querySelectorAll(".pop").forEach((p) => p.classList.remove("open"));
+        if (!wasOpen) { pop.classList.add("open"); setBottleFocus(s, idx); }
+        else hooks.gama(s, step);
+        return;
+      }
+      if (e.target.closest("[data-click]")) return;
+      if (stage.querySelector(".pop.open")) { stage.querySelectorAll(".pop.open").forEach((p) => p.classList.remove("open")); hooks.gama(slides[cur], step); return; }
+      next();
+    });
+    document.addEventListener("contextmenu", (e) => { e.preventDefault(); prev(); });
+
+    window.addEventListener("message", (e) => {
+      const m = e.data || {};
+      if (m.type === "nav") go(m.dir);
+      if (m.type === "hello" && e.source) { presenterWin = e.source; updateUI(); }
+    });
+
+    const help = document.getElementById("help");
+    setTimeout(() => help.classList.add("hide"), 5000);
+    let idleT;
+    document.addEventListener("mousemove", () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 2500); });
+    return;
+  }
+
+  // ---------- Vista de presentador ----------
+  document.body.classList.add("presenter");
+  document.title = "Presentador · Meton";
+  const curFrame = document.getElementById("p-cur"), nextFrame = document.getElementById("p-next");
+  const notesBox = document.getElementById("p-notes"), countEl = document.getElementById("p-count"), stepEl = document.getElementById("p-step"), timerEl = document.getElementById("p-timer");
+
+  function makeClone(frame) {
+    const c = stage.cloneNode(true);
+    c.removeAttribute("id");
+    ["#counter", "#blackout"].forEach((q) => { const x = c.querySelector(q); if (x) x.remove(); });
+    frame.appendChild(c);
+    return c;
+  }
+  const cCur = makeClone(curFrame), cNext = makeClone(nextFrame);
+  const sCur = Array.from(cCur.querySelectorAll(".slide")), sNext = Array.from(cNext.querySelectorAll(".slide"));
+
+  function fitFrame(frame, clone) {
+    const r = frame.getBoundingClientRect();
+    const sc = Math.min(r.width / 1600, r.height / 900);
+    clone.style.transform = "translate(" + ((r.width - 1600 * sc) / 2) + "px," + ((r.height - 900 * sc) / 2) + "px) scale(" + sc + ")";
+  }
+  function fitAll() { fitFrame(curFrame, cCur); fitFrame(nextFrame, cNext); }
+  window.addEventListener("resize", fitAll);
+
+  function render(i, k, cafeN) {
+    cur = Math.max(0, Math.min(N - 1, i)); step = k || 0;
+    sCur.forEach((s, j) => { s.classList.toggle("active", j === cur); if (j === cur) applyStep(s, step, true); });
+    sNext.forEach((s, j) => { s.classList.toggle("active", j === cur + 1); if (j === cur + 1) applyStep(s, maxSteps(s), true); });
+    cCur.querySelectorAll(".cafe-n").forEach((x) => (x.textContent = cafeN || 0));
+    cCur.querySelectorAll(".cafe-line").forEach((x) => x.classList.toggle("on", (cafeN || 0) > 0));
+    const m = maxSteps(slides[cur]);
+    countEl.textContent = "Diapositiva " + (cur + 1) + " de " + N + (cur + 1 === N ? " (última)" : "");
+    stepEl.textContent = m ? "Paso " + step + " de " + m + (step < m ? ": quedan " + (m - step) + " pulsaciones" : ": la siguiente pulsación cambia de diapositiva") : "Sin pasos: la siguiente pulsación cambia de diapositiva";
+    const n = noteOf(cur);
+    notesBox.innerHTML = "";
+    const w = document.createElement("div"); w.className = "who"; w.textContent = n.who;
+    const t = document.createElement("div"); t.textContent = n.txt;
+    notesBox.append(w, t);
+    fitAll();
+  }
+
+  const main = window.opener;
+  window.addEventListener("message", (e) => { const m = e.data || {}; if (m.type === "goto") render(m.i, m.step, m.cafe); });
+  let t0 = Date.now();
+  document.addEventListener("keydown", (e) => {
+    const d = navKey(e);
+    if (d !== null) {
+      e.preventDefault();
+      if (main && !main.closed) main.postMessage({ type: "nav", dir: d }, "*");
+      else render(d === "first" ? 0 : d === "last" ? N - 1 : cur + d, 0, 0);
+      return;
+    }
+    if (e.key.toLowerCase() === "r") t0 = Date.now();
+  });
+  setInterval(() => { const sec = Math.floor((Date.now() - t0) / 1000); timerEl.textContent = pad(Math.floor(sec / 60)) + ":" + pad(sec % 60); }, 500);
+  render(0, 0, 0);
+  if (main) main.postMessage({ type: "hello" }, "*");
+})();
+</script>
+</body>
+</html>
